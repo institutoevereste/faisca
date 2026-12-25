@@ -411,7 +411,7 @@ function anoitece(){S.apaga();cara('dorme');tw('br',1,1300,meio);tw('luzR',0,100
 
 /* abertura: sempre a mesma brasa, sempre o mesmo toque */
 async function abre(){
-  if(!est.pronto&&!est.esc.length&&!est.eu.p.length&&!est.hist)return HIST.conta(depoisDela);
+  if(!est.hist&&!real)return HIST.conta(est.pronto?()=>abre():depoisDela);
   const id=nova(),volta=est.pronto&&est.esc.length;bolhas=[];palavras=[];mostra();ja({...DE,y:H*.52,r:70*K,br:1,luzR:0});cara('dorme');olha(0,0);ritmo=5;await espera(200,id);
   await cena(id,{nome:'abre',titulo:'A brasa que nunca apaga.',t:62,pri:volta?null:['Me acende',acender],sec:volta?null:['Já respondi antes',()=>{anteDefs();colaDefs(()=>abre())}],semVolta:true,bola:false});mola({y:(zona()[0]+zona()[1])/2,r:78*K},60,13);if(volta){await espera(450,id);acender()}
 }
@@ -1598,7 +1598,11 @@ return{conta,anda,pinta,viva,noite:()=>A.no(A),convite:()=>convidando&&viva(),pu
 })();
 const depoisDela=()=>est.pronto?ajustes():APPLE&&!APP?instala():abre();
 /* </historia> */
-if('serviceWorker'in navigator&&window.isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
+/* ícone que volta do fundo não recarrega sozinho: se saiu versão nova, troca, mas nunca em cima de alarme, pergunta ou história */
+const VERSAO_='faisca-c0b9813fce';let saiuNova=false;
+const parada_=()=>!document.hidden&&NAVEGA.includes(atual)&&atual!=='hist'&&!real&&location.hash.length<2&&!naHora(45);
+async function trocaVersao(){if(!saiuNova)return;for(let i=0;i<12;i++){const k=(await caches.keys()).filter(x=>x!=='faisca-letras'&&x.startsWith('faisca-'));if(k.length===1){if(k[0]===VERSAO_)saiuNova=false;else if(parada_())location.reload();return}await new Promise(r=>setTimeout(r,500))}}
+if('serviceWorker'in navigator&&window.isSecureContext){const sw=navigator.serviceWorker;sw.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(document.hidden)return;r.update().catch(()=>{});trocaVersao().catch(()=>{})})).catch(()=>{});sw.addEventListener('controllerchange',()=>{saiuNova=true;trocaVersao().catch(()=>{})})}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
 confereAvisos().catch(()=>{});conecta();ligaIA();medir();vel(false);requestAnimationFrame(quadro);Promise.race([document.fonts?document.fonts.load('800 40px "Bricolage Grotesque"'):0,new Promise(r=>setTimeout(r,900))]).then(()=>{const q=naHora(APP?45:12);if(est.relogio)vel(false);NAT?NAT.pronta():chamou()?0:q?(vel(false),toque(q)):APPLE&&!APP&&!est.pronto?instala():est.passo!==null&&APPLE&&est.rotas.length?(foco=est.passoR,iphone(est.passo)):abre()},abre);window.faiscaAbre=()=>abre();
 }
 </script>
