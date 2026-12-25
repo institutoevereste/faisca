@@ -438,9 +438,11 @@ function acomoda(o={}){const[a,b]=zona();if((b-a)/2<48&&!o.folga)return canto(o.
 async function amanhece(id,r=110){S.acende();vibra([14,40,30]);cara('aperta');tw('fogo',1.15,360);P.sq.d-=5;solta(16);await espera(420,id);solta(26,1.3);tw('br',0,520,meio);mola({r},90,11);tw('luzR',1100,900,t=>t*t);cara('feliz');await espera(420,id);tw('fogo',0,900,meio);await espera(240,id)}
 function anoitece(){S.apaga();cara('dorme');tw('br',1,1300,meio);tw('luzR',0,1000,saida);mola({...FORA,fogo:0,dome:0,onda:0,chao:0,trem:0,pulo:0,rot:0},80,15)}
 
+/* depois da história, quem estava no meio de ligar o alarme volta pro mesmo passo */
+const retoma_=()=>est.passo!==null&&APPLE&&est.rotas.length?(foco=est.passoR,iphone(est.passo)):abre();
 /* abertura: sempre a mesma brasa, sempre o mesmo toque */
 async function abre(){
-  if(est.hist!==2&&!real)return HIST.conta(est.pronto?()=>abre():depoisDela);
+  if(est.hist!==2&&!real)return HIST.conta(est.pronto?retoma_:depoisDela);
   const id=nova(),volta=est.pronto&&est.esc.length;bolhas=[];palavras=[];mostra();ja({...DE,y:H*.52,r:70*K,br:1,luzR:0});cara('dorme');olha(0,0);ritmo=5;await espera(200,id);
   await cena(id,{nome:'abre',titulo:'A brasa que nunca apaga.',t:62,pri:volta?null:['Me acende',acender],sec:volta?null:['Já respondi antes',()=>{anteDefs();colaDefs(()=>abre())}],semVolta:true,bola:false});mola({y:(zona()[0]+zona()[1])/2,r:78*K},60,13);if(volta){await espera(450,id);acender()}
 }
@@ -1276,7 +1278,7 @@ async function confereAvisos(){
 function semAviso(){const id=nova();cara('triste');olha(0,-.3);cena(id,{titulo:'Não consegui ligar.',t:62,dito:'Deve ser a internet.',precisa:true,volta:ajustes,pri:['Tenta de novo',ligarAviso],sec:['Agora não, depois',()=>{avPoe({nao:Date.now()});casa()}],...TELA(112)})}
 function avisoNegado(){const id=nova();cara('leve');olha(0,-.3);cena(id,{titulo:'Tá fechado pra mim.',t:60,dito:APPLE?'Ajustes do iPhone, Notificações, Faísca. Liga lá.':'Libera a notificação da Faísca no navegador.',precisa:true,volta:ajustes,pri:['Já liguei',ligarAviso],sec:['Deixa assim',()=>{avPoe({nao:Date.now()});casa()}],...TELA(112)})}
 function ligarAviso(){const id=nova();cara('feliz');olha(0,-.4);const pede=Notification.permission==='default';cena(id,{titulo:pede?'Toca em Permitir.':'Um segundo.',t:68,precisa:true,semVolta:true,...TELA(112)});(pede?ligaAvisos():Promise.race([ligaAvisos(),new Promise((_,n)=>setTimeout(()=>n(Error('demorou')),2e4))])).then(ok=>{if(id===vez)ok?testaAviso():avisoNegado()},()=>{if(id===vez)semAviso()})}
-function pedeAviso(){const id=nova();palavras=[];bolhas=[];cara('feliz');olha(0,-.4);cena(id,{titulo:'Te chamo com a tela bloqueada?',t:54,dito:'Pra acordar, sair e bater o ponto.',precisa:true,semVolta:true,pri:['Pode chamar',ligarAviso],sec:['Agora não',()=>{avPoe({nao:Date.now()});casa()}],...TELA(116)})}
+function pedeAviso(){const id=nova();palavras=[];bolhas=[];cara('feliz');olha(0,-.4);cena(id,{nome:'pedeaviso',titulo:'Te chamo com a tela bloqueada?',t:54,dito:'Pra acordar, sair e bater o ponto.',precisa:true,semVolta:true,pri:['Pode chamar',ligarAviso],sec:['Agora não',()=>{avPoe({nao:Date.now()});casa()}],...TELA(116)})}
 let testando=-1;
 function testaAviso(){
   const id=nova();testando=id;cara('feliz','aperta');olha(0,-.3);clearTimeout(avT);chamaMais('oi',1e4);clearTimeout(avT);entregaAgenda().catch(()=>{if(id===vez)semAviso()});
@@ -1711,11 +1713,11 @@ return{conta,anda,pinta,viva,noite:()=>A.no(A),convite:()=>convidando&&viva(),pu
 const depoisDela=()=>est.pronto?ajustes():APPLE&&!APP?instala():abre();
 /* </historia> */
 /* ícone que volta do fundo não recarrega sozinho: se saiu versão nova, troca, mas nunca em cima de alarme, pergunta ou história */
-const VERSAO_='faisca-b44521768a';let saiuNova=false;
-const parada_=()=>!document.hidden&&NAVEGA.includes(atual)&&atual!=='hist'&&!real&&location.hash.length<2&&!naHora(45);
+const VERSAO_='faisca-bc0de51568';let saiuNova=false;
+const parada_=()=>!document.hidden&&(NAVEGA.includes(atual)||atual==='pedeaviso')&&atual!=='hist'&&!real&&location.hash.length<2&&!naHora(45);
 async function trocaVersao(){if(!saiuNova)return;for(let i=0;i<12;i++){const k=(await caches.keys()).filter(x=>x!=='faisca-letras'&&x.startsWith('faisca-'));if(k.length===1){if(k[0]===VERSAO_)saiuNova=false;else if(parada_())location.reload();return}await new Promise(r=>setTimeout(r,500))}}
 if('serviceWorker'in navigator&&window.isSecureContext){const sw=navigator.serviceWorker;sw.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(document.hidden)return;r.update().catch(()=>{});trocaVersao().catch(()=>{})})).catch(()=>{});sw.addEventListener('controllerchange',()=>{saiuNova=true;trocaVersao().catch(()=>{})})}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
-confereAvisos().catch(()=>{});conecta();ligaIA();medir();vel(false);requestAnimationFrame(quadro);Promise.race([document.fonts?document.fonts.load('800 40px "Bricolage Grotesque"'):0,new Promise(r=>setTimeout(r,900))]).then(()=>{const q=naHora(APP?45:12);if(est.relogio)vel(false);NAT?NAT.pronta():chamou()?0:q?(vel(false),toque(q)):APPLE&&!APP&&!est.pronto?instala():est.passo!==null&&APPLE&&est.rotas.length?(foco=est.passoR,iphone(est.passo)):abre()},abre);window.faiscaAbre=()=>abre();
+confereAvisos().catch(()=>{});conecta();ligaIA();medir();vel(false);requestAnimationFrame(quadro);Promise.race([document.fonts?document.fonts.load('800 40px "Bricolage Grotesque"'):0,new Promise(r=>setTimeout(r,900))]).then(()=>{const q=naHora(APP?45:12);if(est.relogio)vel(false);NAT?NAT.pronta():chamou()?0:q?(vel(false),toque(q)):APPLE&&!APP&&!est.pronto?instala():est.hist===2?retoma_():abre()},abre);window.faiscaAbre=()=>abre();
 }
 </script>
 <!-- <vozes> -->
