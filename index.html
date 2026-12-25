@@ -1230,19 +1230,30 @@ async function desligaAvisos(){
 }
 /* toda vez que abre: some com aviso velho, confere se o endereço ainda vale e manda os próximos 14 dias */
 async function confereAvisos(){
-  if(!avisando()||document.hidden)return;const reg=await navigator.serviceWorker.ready;try{(await reg.getNotifications()).forEach(x=>x.close())}catch(e){}
+  if(!avisando()||document.hidden)return;const reg=await navigator.serviceWorker.ready;try{const l=await reg.getNotifications(),oi=l.some(x=>x.tag==='oi');l.forEach(x=>x.close());if(oi&&testando===vez)avisoOk()}catch(e){}
   const s=await reg.pushManager.getSubscription();if(!s)return ligaAvisos();if(s.endpoint!==avLe().sub.endpoint){avPoe({sub:s.toJSON()});avUlt=''}if(!real&&!sim)await entregaAgenda()
 }
 function semAviso(){const id=nova();cara('triste');olha(0,-.3);cena(id,{titulo:'Não consegui ligar.',t:62,dito:'Deve ser a internet.',precisa:true,volta:ajustes,pri:['Tenta de novo',ligarAviso],sec:['Agora não, depois',()=>{avPoe({nao:Date.now()});casa()}],...TELA(112)})}
 function avisoNegado(){const id=nova();cara('leve');olha(0,-.3);cena(id,{titulo:'Tá fechado pra mim.',t:60,dito:APPLE?'Ajustes do iPhone, Notificações, Faísca. Liga lá.':'Libera a notificação da Faísca no navegador.',precisa:true,volta:ajustes,pri:['Já liguei',ligarAviso],sec:['Deixa assim',()=>{avPoe({nao:Date.now()});casa()}],...TELA(112)})}
 function ligarAviso(){const id=nova();cara('feliz');olha(0,-.4);const pede=Notification.permission==='default';cena(id,{titulo:pede?'Toca em Permitir.':'Um segundo.',t:68,precisa:true,semVolta:true,...TELA(112)});(pede?ligaAvisos():Promise.race([ligaAvisos(),new Promise((_,n)=>setTimeout(()=>n(Error('demorou')),2e4))])).then(ok=>{if(id===vez)ok?testaAviso():avisoNegado()},()=>{if(id===vez)semAviso()})}
 function pedeAviso(){const id=nova();palavras=[];bolhas=[];cara('feliz');olha(0,-.4);cena(id,{titulo:'Te chamo com a tela bloqueada?',t:54,dito:'Pra acordar, sair e bater o ponto.',precisa:true,semVolta:true,pri:['Pode chamar',ligarAviso],sec:['Agora não',()=>{avPoe({nao:Date.now()});casa()}],...TELA(116)})}
+let testando=-1;
 function testaAviso(){
-  const id=nova();cara('feliz','aperta');olha(0,-.3);clearTimeout(avT);chamaMais('oi',1e4);clearTimeout(avT);entregaAgenda().catch(()=>{if(id===vez)semAviso()});
+  const id=nova();testando=id;cara('feliz','aperta');olha(0,-.3);clearTimeout(avT);chamaMais('oi',1e4);clearTimeout(avT);entregaAgenda().catch(()=>{if(id===vez)semAviso()});
   cena(id,{titulo:'Bloqueia a tela agora.',t:60,dito:'Em 10 segundos eu te chamo.',precisa:true,semVolta:true,pri:['Chegou',avisoOk],sec:['Não chegou',avisoMudo],...TELA(116)})
 }
 function avisoOk(){const id=nova();S.salva();solta(14);cara('feliz');cena(id,{titulo:'É assim.',dito:'Tocou, tu toca em mim.',precisa:true,semVolta:true,pri:['Fechou',()=>casa()],...TELA(122)})}
-function avisoMudo(){const id=nova();cara('leve');olha(0,-.3);cena(id,{titulo:'Vê duas coisas.',t:62,dito:APPLE?'Modo Foco desligado. E em Ajustes, Notificações, Faísca: tudo ligado.':'O modo Não perturbe e a notificação do navegador.',precisa:true,volta:ajustes,pri:['Testa de novo',testaAviso],sec:['Agora não, depois',()=>casa()],...TELA(104)})}
+/* não chegou: pergunta pro carteiro o que foi, em vez de chutar */
+function avisoMudo(){
+  const id=nova(),so=o=>{const k=nova();cara('leve');olha(0,-.3);cena(k,{precisa:true,volta:ajustes,sec:['Agora não, depois',()=>casa()],...TELA(104),...o})},outro=['Testa de novo',()=>{avPoe({chave:''});ligarAviso()}];
+  cara('leve');olha(0,-.3);cena(id,{titulo:'Vou ver o que foi.',t:62,precisa:true,semVolta:true,...TELA(112)});
+  fetch(CARTEIRO+'/como',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:avLe().id})}).then(r=>r.json()).then(({ult:u,espera})=>{
+    if(id!==vez)return;if((espera||[]).includes('oi'))return so({titulo:'Tá a caminho.',t:66,dito:'Espera mais uns segundos.',pri:['Chegou',avisoOk],sec:['Ainda não',avisoMudo]});
+    if(!u||u.q!=='oi')return so({titulo:'O aviso não saiu.',t:62,dito:'Eu marco outro.',pri:outro});
+    if(u.s<200||u.s>299)return so({titulo:APPLE?'A Apple recusou.':'Recusaram o aviso.',t:62,dito:`Motivo: ${u.m||'código '+u.s}.`,pri:outro});
+    so({titulo:APPLE?'O iPhone segurou.':'O celular segurou.',t:62,dito:APPLE?'Desliga o modo Foco. E em Ajustes, Notificações, Faísca: liga tudo.':'Vê o modo Não perturbe e a notificação do navegador.',pri:['Testa de novo',testaAviso]})
+  }).catch(()=>{if(id===vez)semAviso()})
+}
 function avisos(){
   if(Notification.permission==='denied')return avisoNegado();if(!avisando())return ligarAviso();const id=nova();cara('feliz');olha(0,-.4);
   cena(id,{titulo:'Te chamo com a tela bloqueada.',t:54,precisa:true,volta:ajustes,tags:[['Testar agora',testaAviso]],pri:['Tá bom assim',ajustes],sec:['Para de me chamar',()=>{desligaAvisos().catch(()=>{});avPoe({nao:Date.now()});const k=nova();cara('dorme');cena(k,{titulo:'Parei.',dito:'O Relógio segue tocando.',precisa:true,pri:['Tá',()=>casa()],...TELA(112)})}],...TELA(112)})
