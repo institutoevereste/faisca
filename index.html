@@ -1192,7 +1192,7 @@ function naHora(jan,ini=0,dnv=false){
 setInterval(()=>{if(NAVEGA.includes(atual)){const q=naHora(1);if(q){vel(false);toque(q)}}},5000);
 /* avisos na tela de bloqueio. daqui só sai hora e tipo: nunca nome, lugar, valor ou o que a pessoa escreveu */
 const CARTEIRO='https://faisca-avisos.marllon-costa.workers.dev',avLe=()=>{try{return JSON.parse(localStorage.getItem('faisca-avisos'))||{}}catch(e){return{}}},avPoe=x=>{try{localStorage.setItem('faisca-avisos',JSON.stringify({...avLe(),...x}))}catch(e){}};
-const FRASES={acordar:['O dia começou.','Toca aqui. Eu abro a janela.'],arrumar:['Bora se vestir.','Eu conto o tempo contigo.'],porta:['Porta.','Só falta abrir.'],cheguei:['Bate o ponto.','Antes de sentar.'],noite:['Dois minutos?','Pra amanhã ser fácil.'],volta:['Guardei uma coisa tua.','Toca que eu te mostro.'],oi:['Tô aqui.','É assim que eu te chamo.']};
+const FRASES={acordar:['O dia começou.','Toca aqui. Eu abro a janela.'],arrumar:['Bora se vestir.','Toca aqui. Eu conto o tempo contigo.'],porta:['Porta.','Toca aqui. Só falta abrir.'],cheguei:['Bate o ponto.','Antes de sentar.'],noite:['Dois minutos?','Pra amanhã ser fácil.'],volta:['Guardei uma coisa tua.','Toca que eu te mostro.'],oi:['Tô aqui.','Toca aqui que a tela abre.']};
 const podeAviso=()=>!!CARTEIRO&&(APP||!APPLE)&&'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window,avisando=()=>podeAviso()&&avLe().on===true&&Notification.permission==='granted';
 const querAviso=()=>APP&&podeAviso()&&est.pronto&&est.rotas.length>0&&!avLe().on&&!avLe().nao&&Notification.permission!=='denied'&&!sim&&!real;
 const diaMin=(off,m)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+off);d.setMinutes(m);return+d},deDiaClaro=t=>{const d=new Date(t),h=d.getHours();if(h>=22)d.setDate(d.getDate()+1);if(h>=22||h<8)d.setHours(8,0,0,0);return+d};
@@ -1240,9 +1240,13 @@ function pedeAviso(){const id=nova();palavras=[];bolhas=[];cara('feliz');olha(0,
 let testando=-1;
 function testaAviso(){
   const id=nova();testando=id;cara('feliz','aperta');olha(0,-.3);clearTimeout(avT);chamaMais('oi',1e4);clearTimeout(avT);entregaAgenda().catch(()=>{if(id===vez)semAviso()});
-  cena(id,{titulo:'Bloqueia a tela agora.',t:60,dito:'Em 10 segundos eu te chamo.',precisa:true,semVolta:true,pri:['Chegou',avisoOk],sec:['Não chegou',avisoMudo],...TELA(116)})
+  cena(id,{titulo:'Bloqueia a tela agora.',t:60,dito:'Em 10 segundos eu te chamo. Toca no aviso.',precisa:true,semVolta:true,pri:['Chegou',avisoOk],sec:['Não chegou',avisoMudo],...TELA(116)})
 }
-function avisoOk(){const id=nova();S.salva();solta(14);cara('feliz');cena(id,{titulo:'É assim.',dito:'Tocou, tu toca em mim.',precisa:true,semVolta:true,pri:['Fechou',()=>casa()],...TELA(122)})}
+/* tocou no aviso de teste: abre a tela do prédio, a mesma da manhã, sem marcar nada no dia */
+function avisoOk(){
+  const id=nova();palavras=[];bolhas=[];mostra();S.salva();if(P.ced.t!==1){janela(1,true);poe('luzR',0)}cara('dorme');olha(0,.1);poe('sol',.05);tw('sol',.56,3800,meio);
+  cena(id,{...PRED,nome:'alarme',titulo:bomDia(0),t:60,dito:'De manhã, toca no aviso e eu abro aqui.',predio:1,resp:[['Fechou',()=>casa()],['Ver o dia inteiro',()=>verTocar()]]})
+}
 /* não chegou: pergunta pro carteiro o que foi, em vez de chutar */
 function avisoMudo(){
   const id=nova(),so=o=>{const k=nova();cara('leve');olha(0,-.3);cena(k,{precisa:true,volta:ajustes,sec:['Agora não, depois',()=>casa()],...TELA(104),...o})},outro=['Testa de novo',()=>{avPoe({chave:''});ligarAviso()}];
