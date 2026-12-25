@@ -1,0 +1,31 @@
+/* deixa a Faísca abrir sem internet. com internet, vem sempre a mais nova */
+const V = 'faisca-58230fba7d', PAGINA = './', JUNTO = [PAGINA, 'manifest.webmanifest', 'icone-180.png', 'icone-192.png'], LETRAS = 'faisca-letras', CSS = 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap';
+const daLetra = u => u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com';
+async function letras() {
+  const c = await caches.open(LETRAS); if (await c.match(CSS)) return;
+  const r = await fetch(CSS); if (!r.ok) return; const t = await r.clone().text();
+  const usa = t.split('/* ').filter(x => x.startsWith('latin */')).map(x => (x.match(/url\(([^)]+)\)/) || [])[1]).filter(Boolean);
+  await Promise.all(usa.map(u => c.add(u))); await c.put(CSS, r);
+}
+addEventListener('install', e => e.waitUntil((async () => {
+  await (await caches.open(V)).addAll(JUNTO.map(u => new Request(u, { cache: 'reload' }))); await letras().catch(() => {}); await skipWaiting();
+})()));
+addEventListener('activate', e => e.waitUntil((async () => {
+  for (const k of await caches.keys()) if (k.startsWith('faisca-') && k !== V && k !== LETRAS) await caches.delete(k); await clients.claim();
+})()));
+addEventListener('fetch', e => {
+  const q = e.request, u = new URL(q.url); if (q.method !== 'GET') return;
+  if (daLetra(u)) return e.respondWith((async () => {
+    const c = await caches.open(LETRAS), g = await c.match(q.url); if (g) return g;
+    const r = await fetch(q); if (r.ok) c.put(q.url, r.clone()); return r;
+  })());
+  if (u.origin !== location.origin) return;
+  if (q.mode === 'navigate') return e.respondWith((async () => {
+    const c = await caches.open(V), g = await c.match(PAGINA);
+    const rede = fetch(PAGINA, { cache: 'no-cache' }).then(r => { if (r.ok) c.put(PAGINA, r.clone()); return r; });
+    if (!g) return rede; rede.catch(() => {});
+    /* às 5h ninguém espera a internet: depois de 2 segundos abre a guardada */
+    return Promise.race([rede.then(r => r.ok ? r : g, () => g), new Promise(r => setTimeout(() => r(g), 2000))]);
+  })());
+  e.respondWith(caches.match(q, { ignoreSearch: true }).then(g => g || fetch(q)));
+});
