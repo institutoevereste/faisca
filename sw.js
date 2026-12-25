@@ -1,5 +1,5 @@
 /* deixa a Faísca abrir sem internet. com internet, vem sempre a mais nova */
-const V = 'faisca-58230fba7d', PAGINA = './', JUNTO = [PAGINA, 'manifest.webmanifest', 'icone-180.png', 'icone-192.png'], LETRAS = 'faisca-letras', CSS = 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap';
+const V = 'faisca-f7317909b3', PAGINA = './', JUNTO = [PAGINA, 'manifest.webmanifest', 'icone-180.png', 'icone-192.png'], LETRAS = 'faisca-letras', CSS = 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap';
 const daLetra = u => u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com';
 async function letras() {
   const c = await caches.open(LETRAS); if (await c.match(CSS)) return;
@@ -28,4 +28,16 @@ addEventListener('fetch', e => {
     return Promise.race([rede.then(r => r.ok ? r : g, () => g), new Promise(r => setTimeout(() => r(g), 2000))]);
   })());
   e.respondWith(caches.match(q, { ignoreSearch: true }).then(g => g || fetch(q)));
+});
+/* aviso na tela de bloqueio. no iPhone o próprio sistema desenha; aqui é pros outros */
+addEventListener('push', e => {
+  if (e.notification) return; let n; try { n = e.data.json().notification; } catch (x) { n = { title: 'Tô aqui.', body: '', navigate: './' }; }
+  e.waitUntil(registration.showNotification(n.title, { body: n.body, tag: n.tag, lang: 'pt-BR', icon: 'icone-192.png', requireInteraction: n.tag !== 'oi', data: { u: n.navigate } }));
+});
+addEventListener('notificationclick', e => {
+  e.notification.close(); const u = new URL((e.notification.data || {}).u || './', registration.scope), h = u.hash.slice(1);
+  e.waitUntil((async () => {
+    const c = (await clients.matchAll({ type: 'window', includeUncontrolled: true }))[0];
+    if (!c) return clients.openWindow(registration.scope + (h ? '#' + h : '')); c.postMessage({ abre: h }); try { await c.focus(); } catch (x) {}
+  })());
 });
