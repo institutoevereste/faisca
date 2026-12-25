@@ -1191,7 +1191,7 @@ function naHora(jan,ini=0,dnv=false){
 }
 setInterval(()=>{if(NAVEGA.includes(atual)){const q=naHora(1);if(q){vel(false);toque(q)}}},5000);
 /* avisos na tela de bloqueio. daqui só sai hora e tipo: nunca nome, lugar, valor ou o que a pessoa escreveu */
-const CARTEIRO='',avLe=()=>{try{return JSON.parse(localStorage.getItem('faisca-avisos'))||{}}catch(e){return{}}},avPoe=x=>{try{localStorage.setItem('faisca-avisos',JSON.stringify({...avLe(),...x}))}catch(e){}};
+const CARTEIRO='https://faisca-avisos.marllon-costa.workers.dev',avLe=()=>{try{return JSON.parse(localStorage.getItem('faisca-avisos'))||{}}catch(e){return{}}},avPoe=x=>{try{localStorage.setItem('faisca-avisos',JSON.stringify({...avLe(),...x}))}catch(e){}};
 const FRASES={acordar:['O dia começou.','Toca aqui. Eu abro a janela.'],arrumar:['Bora se vestir.','Eu conto o tempo contigo.'],porta:['Porta.','Só falta abrir.'],cheguei:['Bate o ponto.','Antes de sentar.'],noite:['Dois minutos?','Pra amanhã ser fácil.'],volta:['Guardei uma coisa tua.','Toca que eu te mostro.'],oi:['Tô aqui.','É assim que eu te chamo.']};
 const podeAviso=()=>!!CARTEIRO&&(APP||!APPLE)&&'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window,avisando=()=>podeAviso()&&avLe().on===true&&Notification.permission==='granted';
 const querAviso=()=>APP&&podeAviso()&&est.pronto&&est.rotas.length>0&&!avLe().on&&!avLe().nao&&Notification.permission!=='denied'&&!sim&&!real;

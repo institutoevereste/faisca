@@ -1,5 +1,5 @@
 /* deixa a Faísca abrir sem internet. com internet, vem sempre a mais nova */
-const V = 'faisca-f7317909b3', PAGINA = './', JUNTO = [PAGINA, 'manifest.webmanifest', 'icone-180.png', 'icone-192.png'], LETRAS = 'faisca-letras', CSS = 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap';
+const V = 'faisca-6f204c73c4', PAGINA = './', JUNTO = [PAGINA, 'manifest.webmanifest', 'icone-180.png', 'icone-192.png'], LETRAS = 'faisca-letras', CSS = 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap';
 const daLetra = u => u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com';
 async function letras() {
   const c = await caches.open(LETRAS); if (await c.match(CSS)) return;
