@@ -164,8 +164,10 @@ const poe=(n,v)=>{P[n].v=P[n].t=v;P[n].w=null;P[n].d=0};
 let vez=0;const nova=()=>{calaV();rodando=null;soltou=null;$('area').classList.remove('esfrega');return++vez},espera=(ms,id)=>new Promise(r=>setTimeout(()=>{if(id===vez)r()},ms));
 
 /* ---------- som ---------- */
-const deDia=()=>{const h=new Date().getHours();return h>=6&&h<21};let mexeuSom=false,somLigado=deDia(),ctx,mestre,chiado;
-function audio(){if(!somLigado)return null;try{if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();mestre=ctx.createGain();mestre.gain.value=.55;mestre.connect(ctx.destination);chiado=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=chiado.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}if(ctx.state==='suspended')ctx.resume();return ctx}catch(e){return null}}
+const deDia=()=>{const h=new Date().getHours();return h>=6&&h<21};/* quem ligou o som na mão acha ele ligado na próxima vez, até de noite e com o celular no silencioso. quem desligou, volta pelo horário: o alarme de amanhã não pode nascer mudo */
+const somLe=()=>{try{return localStorage.getItem('faisca-som')==='1'}catch(e){return false}},somPoe=l=>{try{l?localStorage.setItem('faisca-som','1'):localStorage.removeItem('faisca-som')}catch(e){}},sessao_=()=>{try{if(navigator.audioSession)navigator.audioSession.type=mexeuSom&&somLigado?'playback':'auto'}catch(e){}};
+let mexeuSom=somLe(),somLigado=mexeuSom||deDia(),ctx,mestre,chiado;
+function audio(){if(!somLigado)return null;try{if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();mestre=ctx.createGain();mestre.gain.value=.55;mestre.connect(ctx.destination);chiado=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=chiado.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}if(ctx.state!=='running')ctx.resume().catch(()=>{});return ctx}catch(e){return null}}
 function nota(f,em=0,dur=.3,g=.18,ate=0,tipo='triangle'){const c=audio();if(!c)return;const t=c.currentTime+em+.01,o=c.createOscillator(),a=c.createGain();o.type=tipo;o.frequency.setValueAtTime(f,t);if(ate)o.frequency.exponentialRampToValueAtTime(ate,t+dur*.9);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(g,t+.015);a.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(a);a.connect(mestre);o.start(t);o.stop(t+dur+.05)}
 /* sopro de fogo: chiado grave que abre e fecha */
 function sopro(dur=.8,g=.12,f0=300,f1=1400){const c=audio();if(!c)return;const t=c.currentTime+.01,s=c.createBufferSource(),f=c.createBiquadFilter(),a=c.createGain();s.buffer=chiado;s.loop=true;f.type='lowpass';f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur*.4);f.frequency.exponentialRampToValueAtTime(f0,t+dur);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(g,t+dur*.35);a.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(a);a.connect(mestre);s.start(t,Math.random()*.5);s.stop(t+dur+.05)}
@@ -183,11 +185,16 @@ function achaV(t){const M=(bancoV()||{})[est.tom];if(!M||!t)return null;const n=
   for(let i=0;i<F.length;){let j=F.length;while(j>i&&!Object.hasOwn(M,F.slice(i,j).join(' ')))j--;if(j===i){falta++;i++}else{L.push(F.slice(i,j).join(' '));i=j}}L.tudo=!falta;return L.length?L:null}
 function calaV(){nV++;fimV=0;const t=ctx?ctx.currentTime:0;for(const[s,v]of tocaV)try{v.gain.setTargetAtTime(0,t,.02);s.stop(t+.12)}catch(e){}tocaV=[];if(est&&est.fala==='tudo'&&!NAT)try{speechSynthesis.cancel()}catch(e){}}
 const abreV=(a,k)=>{const q=est.tom+'/'+k;if(!gravV.has(q)){if(gravV.size>30)gravV.delete(gravV.keys().next().value);gravV.set(q,a.decodeAudioData(Uint8Array.from(atob(BV[est.tom][k]),x=>x.charCodeAt(0)).buffer).catch(()=>null))}return gravV.get(q)};
+/* o celular só libera som depois de um toque: a fala espera por ele e sai na hora, se a tela ainda for a mesma */
+const soouV=a=>new Promise(r=>{const f=()=>{if(a.state==='running'){a.removeEventListener('statechange',f);r()}};a.addEventListener('statechange',f);f()});
+for(const q of['touchend','click'])document.addEventListener(q,()=>{if(somLigado&&(!ctx||ctx.state!=='running'))audio()},{capture:true,passive:true});
+/* ligou o som: ela fala a tela em que a pessoa está */
+const falaTela=()=>{if(!HIST.viva())falaV($('titulo').textContent+'\n'+($('dito').hidden?'':$('dito').textContent),true)};
 /* devolve se tem o que falar. a mesma fala não volta em menos de 20 segundos */
 function falaV(t,forca){
   if(est.fala==='nao'||!somLigado)return false;const L=achaV(t);if(!L||est.fala==='tudo'&&!L.tudo)return false;const k=est.tom+L.join('/'),h=performance.now();if(!forca&&h-(ultV.get(k)??-1e9)<2e4)return false;
   const a=audio();if(!a)return false;ultV.set(k,h);if(fimV-h>1500)calaV();const n=nV;fimV=Math.max(fimV,h)+900*L.length;const de=fimV-900*L.length;
-  Promise.all(L.map(x=>abreV(a,x))).then(bs=>{if(n!==nV||!somLigado||document.hidden)return;let q=a.currentTime+Math.max(.03,(de-performance.now())/1e3+.08);
+  Promise.all(L.map(x=>abreV(a,x))).then(async bs=>{if(a.state!=='running')await soouV(a);if(n!==nV||!somLigado||document.hidden){ultV.delete(k);return}let q=a.currentTime+Math.max(.03,(de-performance.now())/1e3+.08);
     for(const b of bs)if(b){const s=a.createBufferSource(),v=a.createGain();v.gain.value=1.5;s.buffer=b;s.connect(v);v.connect(mestre);s.start(q);tocaV.push([s,v]);q+=b.duration+.12}
     fimV=performance.now()+(q-a.currentTime)*1e3;(function mexe(){if(n!==nV||performance.now()>fimV||parado())return;P.sq.d-=.5;setTimeout(mexe,170+Math.random()*110)})()});return true}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)calaV()});
@@ -433,7 +440,7 @@ function anoitece(){S.apaga();cara('dorme');tw('br',1,1300,meio);tw('luzR',0,100
 
 /* abertura: sempre a mesma brasa, sempre o mesmo toque */
 async function abre(){
-  if(!est.hist&&!real)return HIST.conta(est.pronto?()=>abre():depoisDela);
+  if(est.hist!==2&&!real)return HIST.conta(est.pronto?()=>abre():depoisDela);
   const id=nova(),volta=est.pronto&&est.esc.length;bolhas=[];palavras=[];mostra();ja({...DE,y:H*.52,r:70*K,br:1,luzR:0});cara('dorme');olha(0,0);ritmo=5;await espera(200,id);
   await cena(id,{nome:'abre',titulo:'A brasa que nunca apaga.',t:62,pri:volta?null:['Me acende',acender],sec:volta?null:['Já respondi antes',()=>{anteDefs();colaDefs(()=>abre())}],semVolta:true,bola:false});mola({y:(zona()[0]+zona()[1])/2,r:78*K},60,13);if(volta){await espera(450,id);acender()}
 }
@@ -1326,7 +1333,7 @@ let presa=false;$('pri').onclick=e=>{if(feitoPri)feitoPri();else if(e.detail===0
 const envia=()=>{const v=$('txt').value.trim();if(v&&aoEnviar)aoEnviar(v);else{$('txt').focus();cara('leve','reta')}};$('campo').onsubmit=e=>{e.preventDefault();envia()};
 $('grande').onclick=e=>{if(atual==='casa'&&grandeF)grandeF(...(e.detail?ponto(e):[]))};$('grande').addEventListener('pointerdown',()=>{if(atual==='casa')P.sq.d+=1.3});
 [...$('menu').children].forEach(b=>b.onclick=()=>{if(atual===b.dataset.m&&b.dataset.m==='casa')return;S.toque();amostra=null;raiz=null;RAIZ[b.dataset.m]()});$('aviso').onclick=()=>avisoF&&avisoF();$('volta').onclick=()=>real?casa():(voltaF||casa)();
-$('som').onclick=()=>{mexeuSom=true;somLigado=!somLigado;$('som').setAttribute('aria-pressed',somLigado);somLigado?S.toque():calaV()};$('som').setAttribute('aria-pressed',somLigado);
+$('som').onclick=()=>{mexeuSom=true;somLigado=!somLigado;$('som').setAttribute('aria-pressed',somLigado);somPoe(somLigado);sessao_();if(somLigado){S.toque();falaTela()}else calaV()};sessao_();$('som').setAttribute('aria-pressed',somLigado);
 /* ficou aberta de noite: de manhã o som volta. quem desligou na mão continua sem */
 const somDaHora=()=>{if(!document.hidden&&!mexeuSom&&somLigado!==deDia()){somLigado=deDia();$('som').setAttribute('aria-pressed',somLigado)}};document.addEventListener('visibilitychange',somDaHora);
 const vel=v=>{demo=v;$('rapido').setAttribute('aria-pressed',v);$('rapido').textContent='Tempo rápido'};$('rapido').onclick=()=>vel(!demo);$('dia').onclick=()=>{painel(false);verTocar()};
@@ -1561,9 +1568,9 @@ const X={
 const BANDA={antes:{bpm:138,g:1,b:[40,0,43,0,45,0,46,47,40,0,43,0,45,43,39,0],m:[0,64,0,67,0,0,70,0,0,64,0,67,0,71,0,70]},depois:{bpm:112,g:1,b:[43,0,0,50,40,0,0,47,36,0,0,43,38,0,42,0],m:[0,71,74,0,0,71,76,0,0,72,76,0,79,0,78,74]}};
 function banda(){const m=A&&A.mus,a=somLigado&&ctx;if(!m||!a||ctx.state!=='running'){musN='';return}const t=ctx.currentTime,B_=BANDA[m];if(m!==musN||proxN<t){musN=m;proxN=t+.07;passoN=0}
   for(;proxN<t+.17;passoN++,proxN+=30/B_.bpm){const i=passoN%16,e=proxN-t,k=(falando()?.42:1)*B_.g,hz=n=>440*2**((n-69)/12);if(B_.b[i])nota(hz(B_.b[i]),e,.26,.2*k,0,'triangle');if(B_.m[i])nota(hz(B_.m[i]),e,.13,.075*k,0,'triangle');if(i%2)ruido(e,.03,.05*k,7000,8000,'highpass');if(i%4===2&&m==='depois')ruido(e,.05,.13*k,1900,1500)}}
-/* com som ou sem som é escolha de quem joga. no fim volta como estava */
-function comSom(l){somH=somH||{lig:somLigado,mex:mexeuSom};somH.l=l;mexeuSom=true;somLigado=l;$('som').setAttribute('aria-pressed',l);if(l)try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}}
-function somVolta(){if(!somH)return;const h=somH;somH=null;if(somLigado===h.l){somLigado=h.lig;mexeuSom=h.mex;$('som').setAttribute('aria-pressed',somLigado)}try{if(navigator.audioSession)navigator.audioSession.type='auto'}catch(e){}}
+/* com som ou sem som é escolha de quem joga. com som, continua ligado depois; sem som, volta como estava */
+function comSom(l){somH=somH||{lig:somLigado,mex:mexeuSom};somH.l=l;mexeuSom=true;somLigado=l;$('som').setAttribute('aria-pressed',l);sessao_()}
+function somVolta(){if(!somH)return;const h=somH;somH=null;if(somLigado)somPoe(true);else if(!h.l){somLigado=h.lig;mexeuSom=h.mex;$('som').setAttribute('aria-pressed',somLigado)}sessao_()}
 /* dedo em qualquer lugar também responde */
 const onde_=(x,y,r)=>{const m=c.getTransform(),k=W/cv.width;return{x:(m.a*x+m.c*y+m.e)*k,y:(m.b*x+m.d*y+m.f)*k,r:r*m.a*k}};
 function cutuca(e){if(!viva()||!A||e.target.closest('button,input'))return;const[px,py]=ponto(e),p={x:px,y:py},s=A,z=escala(s),x=(p.x-195)/z+g(s,'cam'),y=(p.y-chaoY(s))/z,perto=o=>o&&Math.hypot(p.x-o.x,p.y-o.y)<o.r*1.35;
@@ -1575,7 +1582,7 @@ function cutuca(e){if(!viva()||!A||e.target.closest('button,input'))return;const
 let volta=null,acabou=false;const CEU_A=['#FF9C78','#FFD9A0','#E8937A',['#B5566A','#A0607C','#C46A5C','#8A5A86']],CEU_B=['#8ED0E2','#FFF1D2','#B5DADB',['#C46A5C','#D98A5B','#B5566A','#A0607C']];
 const viva=()=>idH===vez;
 function limpa(){if(!A&&!AL.length&&!PL.on)return;tiraTudo();cala_();A=Z=passa_=null;PL.on=false;convidando=false;somVolta();$('area').removeEventListener('pointerdown',cutuca)}
-function sai(){cala_();const f=volta;est.hist=true;guarda();nova();limpa();ja({...DE,luzR:est.pronto?1100:0});f()}
+function sai(){cala_();const f=volta;est.hist=2;guarda();nova();limpa();ja({...DE,luzR:est.pronto?1100:0});f()}
 const relogios=[{x:400,y:-292,s:.84},{x:78,y:-592,s:.74,cor:VINHO},{x:252,y:-592,s:.74,cor:'#7A4C98'},{x:426,y:-592,s:.74,cor:'#23825A'},{x:120,y:48,s:.8,cor:'#B5566A'},{x:330,y:60,s:.8,cor:TEAL2},
   {x:-450,y:-560,s:.5,cor:OURO},{x:-330,y:-612,s:.5,cor:'#7A4C98'},{x:-210,y:-560,s:.5,cor:TEAL},{x:-90,y:-612,s:.5,cor:'#B5566A'},{x:-455,y:-440,s:.44,cor:'#23825A'},{x:-66,y:-476,s:.46,cor:VINHO},{x:90,y:-420,s:.5,cor:TEAL},{x:238,y:-410,s:.5,cor:'#B5566A'},{x:-170,y:58,s:.58,cor:'#23825A'},{x:-370,y:54,s:.58,cor:'#7A4C98'}];
 /* cada linha da conta bate como carimbo */
@@ -1704,7 +1711,7 @@ return{conta,anda,pinta,viva,noite:()=>A.no(A),convite:()=>convidando&&viva(),pu
 const depoisDela=()=>est.pronto?ajustes():APPLE&&!APP?instala():abre();
 /* </historia> */
 /* ícone que volta do fundo não recarrega sozinho: se saiu versão nova, troca, mas nunca em cima de alarme, pergunta ou história */
-const VERSAO_='faisca-065d6c00a2';let saiuNova=false;
+const VERSAO_='faisca-b44521768a';let saiuNova=false;
 const parada_=()=>!document.hidden&&NAVEGA.includes(atual)&&atual!=='hist'&&!real&&location.hash.length<2&&!naHora(45);
 async function trocaVersao(){if(!saiuNova)return;for(let i=0;i<12;i++){const k=(await caches.keys()).filter(x=>x!=='faisca-letras'&&x.startsWith('faisca-'));if(k.length===1){if(k[0]===VERSAO_)saiuNova=false;else if(parada_())location.reload();return}await new Promise(r=>setTimeout(r,500))}}
 if('serviceWorker'in navigator&&window.isSecureContext){const sw=navigator.serviceWorker;sw.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(document.hidden)return;r.update().catch(()=>{});trocaVersao().catch(()=>{})})).catch(()=>{});sw.addEventListener('controllerchange',()=>{saiuNova=true;trocaVersao().catch(()=>{})})}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
