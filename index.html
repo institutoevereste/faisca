@@ -859,8 +859,8 @@ function deTexto(t){
     return n.esc.length||(n.rotas||[]).length||Object.keys(n.eu.r).length?viva(migra(Object.assign(z,n))):null
   }catch(e){return null}
 }
-function instala(){
-  const id=nova(),fica=()=>est.pronto?ajustes():abre();ja({...DE,y:H*.6,r:60,br:0,luzR:1100});cara('feliz');olha(0,-.4);bolhas=[];palavras=[];cena(id,{nome:'instala',titulo:'Me põe na tela de início.',t:60,dito:'No Safari. Não achou? Toca em Ver mais.',precisa:true,semVolta:!est.pronto,volta:ajustes,links:[['Ver a história',()=>HIST.conta(instala)]],linhas:[['1. Três pontinhos',''],['2. Compartilhar',''],['3. Adicionar à Tela de Início','']],pri:['Já coloquei',()=>{const k=nova();S.toque();cara('feliz');cena(k,{titulo:'Agora fecha aqui.',t:70,dito:'E me abre pelo ícone.',precisa:true,volta:instala,sec:['Ficar no navegador',fica],...TELA(124)})}],sec:['Ficar no navegador',fica],...TELA(90)})
+let ficouAqui=false;function instala(){
+  const id=nova(),fica=()=>{ficouAqui=true;est.pronto?ajustes():abre()};ja({...DE,y:H*.6,r:60,br:0,luzR:1100});cara('feliz');olha(0,-.4);bolhas=[];palavras=[];cena(id,{nome:'instala',titulo:'Me põe na tela de início.',t:60,dito:'No Safari. Não achou? Toca em Ver mais.',precisa:true,semVolta:!est.pronto,volta:ajustes,links:[['Ver a história',()=>HIST.conta(instala)]],linhas:[['1. Três pontinhos',''],['2. Compartilhar',''],['3. Adicionar à Tela de Início','']],pri:['Já coloquei',()=>{const k=nova();S.toque();cara('feliz');cena(k,{titulo:'Agora fecha aqui.',t:70,dito:'E me abre pelo ícone.',precisa:true,volta:instala,sec:['Ficar no navegador',fica],...TELA(124)})}],sec:['Ficar no navegador',fica],...TELA(90)})
 }
 function copiaDefs(){
   const x=paraTexto();copiaTx(x,ok=>{const id=nova();olha(0,-.3);cena(id,ok?{titulo:'Copiado.',t:80,dito:'Agora cola na outra Faísca.',precisa:true,volta:meusDados,pri:['Valeu',meusDados],...TELA(120)}:{titulo:'Copia daqui.',t:62,dito:'Segura no texto e copia tudo.',precisa:true,folha:x,volta:meusDados,pri:['Já copiei',meusDados]})})
@@ -2020,10 +2020,10 @@ function anda(dt){
   for(const o of AL)poeAlvo(o);return true}
 return{conta,anda,pinta,viva,noite:()=>A.no(A),convite:()=>convidando&&viva(),pulavel:()=>viva()&&!acabou}
 })();
-const depoisDela=()=>est.pronto?ajustes():APPLE&&!APP?instala():abre();
+const depoisDela=()=>est.pronto?ajustes():APPLE&&!APP&&!ficouAqui?instala():abre();
 /* </historia> */
 /* ícone que volta do fundo não recarrega sozinho: se saiu versão nova, troca, mas nunca em cima de alarme, pergunta ou história */
-const VERSAO_='faisca-36e4d4bf5a';let saiuNova=false;
+const VERSAO_='faisca-41074f9980';let saiuNova=false;
 const parada_=()=>!document.hidden&&(NAVEGA.includes(atual)||atual==='pedeaviso')&&atual!=='hist'&&!real&&location.hash.length<2&&!naHora(45);
 async function trocaVersao(){if(!saiuNova)return;for(let i=0;i<12;i++){const k=(await caches.keys()).filter(x=>x!=='faisca-letras'&&x.startsWith('faisca-'));if(k.length===1){if(k[0]===VERSAO_)saiuNova=false;else if(parada_())location.reload();return}await new Promise(r=>setTimeout(r,500))}}
 if('serviceWorker'in navigator&&window.isSecureContext){const sw=navigator.serviceWorker;sw.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(document.hidden)return;r.update().catch(()=>{});trocaVersao().catch(()=>{})})).catch(()=>{});sw.addEventListener('controllerchange',()=>{saiuNova=true;trocaVersao().catch(()=>{})})}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
