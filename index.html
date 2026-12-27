@@ -110,6 +110,14 @@ h1,.n{font-family:var(--titulo);font-weight:800;letter-spacing:-.045em;line-heig
 #area.voando #volta,#area.voando #som{background:rgba(18,21,28,.5);color:#FFF4EC;border-radius:26px}
 #area.voando #volta{padding:0 18px}
 @media(prefers-reduced-motion:reduce){#jteclas button,#jtoca span{transition:none}}
+/* ruídos */
+#ru{position:absolute;right:66px;top:12px;height:44px;padding:0 14px 0 16px;border-radius:22px;background:var(--tinta);color:#FFF;font-weight:700;font-size:18px;display:flex;align-items:center;gap:9px;z-index:3}
+#area.commenu #ru{right:112px}
+#ru[hidden]{display:none}
+#ru svg{width:15px;height:15px}
+.noite #ru,#area.voando #ru{background:#3A4152}
+.jg.carta[aria-pressed=true] b{background:#FF4B1F;color:var(--tinta)}
+.jg.carta.meia b{height:44px;padding:0 16px;font-size:19px;left:12px;bottom:12px}
 .pil.ok{background:var(--tinta);color:#FFF}
 /* casa */
 #pergunta{top:calc(60px*var(--k));font-size:24px;font-weight:700}
@@ -168,6 +176,8 @@ h1,.n{font-family:var(--titulo);font-weight:800;letter-spacing:-.045em;line-heig
   <div class="jg" id="jvisor" hidden></div><p class="jg" id="jachou" aria-live="polite" hidden></p>
   <div class="jg" id="jteclas" hidden><button id="j2" aria-label="Pra cima">2<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5 21 18H3z" fill="currentColor"/></svg></button><button id="j4" aria-label="Pra esquerda">4<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12 18 3v18z" fill="currentColor"/></svg></button><button id="j6" aria-label="Pra direita">6<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12 6 3v18z" fill="currentColor"/></svg></button><button id="j8" aria-label="Pra baixo">8<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19 3 6h18z" fill="currentColor"/></svg></button></div>
   <button class="jg" id="jtoca" hidden><span aria-live="polite">Toca.</span></button><button class="jg" id="jpausa" hidden>Continua</button>
+  <button class="jg carta meia" id="jr0" aria-pressed="false" hidden><b>Marrom</b></button><button class="jg carta meia" id="jr1" aria-pressed="false" hidden><b>Rosa</b></button><button class="jg carta meia" id="jr2" aria-pressed="false" hidden><b>Branco</b></button><button class="jg carta meia" id="jr3" aria-pressed="false" hidden><b>Chuva</b></button><button class="jg carta meia" id="jr4" aria-pressed="false" hidden><b>Mar</b></button><button class="jg carta meia" id="jr5" aria-pressed="false" hidden><b>Ventilador</b></button>
+  <button id="ru" hidden><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h5v18H5zM14 3h5v18h-5z" fill="currentColor"/></svg></button>
   <button class="g" id="volta">Voltar</button>
   <button id="mic" aria-label="Falar com a Faísca"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>
   <button id="som" aria-label="som" aria-pressed="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z" fill="currentColor"/><path class="onda" d="M15.5 9a4.5 4.5 0 0 1 0 6M18.3 6.3a8.5 8.5 0 0 1 0 11.4"/><path class="mudo" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
@@ -202,7 +212,7 @@ function mola(o,k=120,c=16){for(const n in o){const p=P[n];p.t=o[n];p.k=k;p.c=c;
 function tw(n,b,ms,e=saida){const p=P[n];p.t=b;if(parado()&&!FADE.has(n)){p.v=b;p.d=0;p.w=null}else p.w={a:p.v,b,s:0,ms,e}}
 function ja(o){for(const n in o){const p=P[n];p.v=p.t=o[n];p.d=0;p.w=null}}
 const poe=(n,v)=>{P[n].v=P[n].t=v;P[n].w=null;P[n].d=0};
-let vez=0,Jg=null;const nova=()=>{if(Jg)fechaJ();calaV();rodando=null;soltou=null;$('area').classList.remove('esfrega');return++vez},espera=(ms,id)=>new Promise(r=>setTimeout(()=>{if(id===vez)r()},ms));
+let vez=0,Jg=null;const nova=()=>{if(Jg)fechaJ();if(esperaR)voltaRu();calaV();rodando=null;soltou=null;$('area').classList.remove('esfrega');return++vez},espera=(ms,id)=>new Promise(r=>setTimeout(()=>{if(id===vez)r()},ms));
 
 /* ---------- som ---------- */
 /* viraV: a que horas o dia vira pra essa pessoa. a conta mora em viraMin */
@@ -922,7 +932,7 @@ async function casa(){
 }
 function entra(i,x=casaP.x,y=casaP.y+casaP.r*.8){ondular(x,y);S.toque();vibra(14);P.sq.d+=2.5;cara('feliz');inicia(i)}
 /* tudo que ela sabe fazer, mesmo o que a pessoa não escolheu */
-function tudo(pg=0){const id=nova(),fora=est.esc.length?est.esc:['comecar'],T_=[['Me lembra de uma coisa',()=>fala({volta:()=>tudo()})],['Hoje tá diferente',diferente],['Deixei uma coisa rolando',deixei],['Escolhe uma pra mim',()=>escolhePraMim()],['Passar o tempo',joguinhos],['Acalmar',()=>jogar('calma')],...Object.keys(TRAVAS).filter(i=>!fora.includes(i)).map(i=>[TRAVAS[i].a,()=>{S.toque();inicia(i)}]),['Será que eu fiz?',()=>feito(()=>tudo(pg))]],n=T_.length>8?7:8;S.toque();raiz=null;cara('leve');olha(0,-.4);cena(id,{titulo:'Do que tu precisa?',t:54,volta:pg?()=>tudo(0):casa,tags:T_.slice(pg*n,pg*n+n),sec:T_.length>pg*n+n?['Ver mais',()=>tudo(pg+1)]:null,r:96,corpo:{...LIMPA,luzR:1100}})}
+function tudo(pg=0){const id=nova(),fora=est.esc.length?est.esc:['comecar'],T_=[['Me lembra de uma coisa',()=>fala({volta:()=>tudo()})],['Hoje tá diferente',diferente],['Acalmar',()=>jogar('calma')],['Deixei uma coisa rolando',deixei],['Escolhe uma pra mim',()=>escolhePraMim()],['Passar o tempo',joguinhos],['Ruídos',ruidos],...Object.keys(TRAVAS).filter(i=>!fora.includes(i)).map(i=>[TRAVAS[i].a,()=>{S.toque();inicia(i)}]),['Será que eu fiz?',()=>feito(()=>tudo(pg))]],n=8;S.toque();raiz=null;cara('leve');olha(0,-.4);cena(id,{titulo:'Do que tu precisa?',t:54,volta:pg?()=>tudo(0):casa,tags:T_.slice(pg*n,pg*n+n),sec:T_.length>pg*n+n?['Ver mais',()=>tudo(pg+1)]:null,r:96,corpo:{...LIMPA,luzR:1100}})}
 function ajustes(){const id=nova();raiz=null;palavras=[];bolhas=[];cara('leve');olha(0,-.4);cena(id,{titulo:'Ajustes',t:72,volta:eu,tags:[['Como eu falo',comoFalo],...(podeAviso()?[['Avisos na tela',avisos]]:[]),...(NAT?[['Falar e conectar',conexoes]]:[]),...(NAT||!est.rotas.length?[]:APPLE?!faltaLigar()?APP?[]:[['Fica de olho em mais',vigiar]]:[['Ligar no iPhone',()=>iphone()]]:[['Ligar no celular',noCelular]]),...(NAT?[]:[['Ver um dia de exemplo',verTocar]]),['Ver as histórias',asHistorias],...(APPLE&&!APP?[['Pôr na tela de início',instala]]:[]),['Meus dados',meusDados]],r:112,corpo:{...LIMPA,luzR:1100}})}
 function meusDados(){const id=nova(),c=nuvem&&leu;cara('feliz');olha(0,-.3);cena(id,{titulo:c?'Salvo na tua conta.':'Salvo neste aparelho.',t:62,dito:c?'Só tu vê. Abre em qualquer aparelho teu.':APP?'Se apagar o ícone, some. Copia de vez em quando.':'Se limpar o navegador, some.',precisa:true,volta:ajustes,tags:[['Copiar minhas definições',copiaDefs],['Colar de outro lugar',()=>colaDefs(meusDados)]],pri:['Tá bom assim',ajustes],sec:['Apagar tudo',apagar],r:112,corpo:{...LIMPA,luzR:1100}})}
 /* levar tudo de um lugar pro outro: copia aqui, cola lá. o relógio não vai junto, cada lugar liga o seu */
@@ -1277,7 +1287,7 @@ async function bloqueio(q,mais=0){
   const id=nova();etapa=q;await trava_(id,(mais?relogio:plano()[q])+mais);if(FORTE.includes(q))return toque(q);
   S.toque();vibra(20);cara('leve');P.y.d-=400;solta(8);poeAviso('Faísca',...(q==='chegou'?['Chegou?','Toca aqui.']:['Dois minutos?','Pra amanhã ser fácil.']));avisoF=()=>toque(q);mostra('bloq','aviso')
 }
-function toque(q){raiz=null;etapa=q;tocouEm=Date.now();ultV.clear();saindo=false;if(!sim)relogio=agoraMin();tocaJa(q+(rota()||{id:''}).id);if(FORTE.includes(q)&&!sim&&!mexeuSom&&!somLigado){somLigado=true;$('som').setAttribute('aria-pressed',true)}guarda();ALARME[q]()}
+function toque(q){raiz=null;etapa=q;tocouEm=Date.now();ultV.clear();saindo=false;if(!sim)relogio=agoraMin();paraR();tocaJa(q+(rota()||{id:''}).id);if(FORTE.includes(q)&&!sim&&!mexeuSom&&!somLigado){somLigado=true;$('som').setAttribute('aria-pressed',true)}guarda();ALARME[q]()}
 /* um dia inteiro: três alarmes. o resto é ela percebendo */
 const ROTA=['acordar','arrumar','porta','carro','chegou','loja','noite','amanha'];
 function segue(){
@@ -1303,7 +1313,7 @@ function deixei(){const id=nova(),g=v=>{$('txt').blur();v=v[0].toUpperCase()+v.s
 function quantoRola(n,min){const id=nova();cara('leve');olha(0,-.5);S.toque();const L=[...new Set([min,...TROLA])].sort((a,b)=>a-b),k=L.indexOf(min);cena(id,{titulo:'Te chamo em quanto?',t:58,dito:`${n}.`,precisa:true,volta:deixei,tags:L.slice(Math.max(0,Math.min(k-2,L.length-5)),Math.max(5,k+3)).map(m=>[m<60?`${m} min`:m===60?'1 hora':'1h30',()=>rolando(n,m),m===min?true:undefined]),...TELA(110)})}
 function rolando(n,m){const id=nova(),x={id:Date.now(),n,em:Date.now()+m*6e4};est.rola=[...est.rola.filter(y=>y.n!==n),x].slice(-4);aquece(.04);S.salva();vibra(16);solta(10);cara('feliz');cena(id,{nome:'rolando',titulo:'Pode esquecer.',t:70,dito:`Eu lembro ${h2(agoraMin()+m)}. ${foraDaqui()?'Pode bloquear.':'Deixa esta tela aberta.'}`,precisa:true,semVolta:true,pri:['Valeu',()=>casa()],...TELA(124)})}
 const foraDaqui=()=>NAT?true:typeof avisando==='function'&&avisando();
-function rolou(x){const id=nova(),dica=x.n==='Cochilo'?'Acabou. Levanta devagar.':(ROLA.find(y=>y[0]===x.n)||[])[2]||'Tu deixou rolando.';etapa='rolou';palavras=[];bolhas=[];S.acende();vibra([40,60,40]);tw('fogo',.8,240);setTimeout(()=>tw('fogo',0,700,meio),500);cara('aperta');olha(0,-.2);cena(id,{nome:'rolou',titulo:`${x.n}.`,t:68,dito:dica,precisa:true,semVolta:true,pri:['Tô indo',()=>rolouFim(x)],sec:x.mais?['Já era, depois vejo',()=>{est.rola=est.rola.filter(y=>y.id!==x.id);guarda();casa()}]:['Mais 5',()=>{est.rola=est.rola.map(y=>y.id===x.id?{...y,mais:1,em:Date.now()+3e5}:y);guarda();casa()}],...TELA(122)})}
+function rolou(x){const id=nova(),dica=x.n==='Cochilo'?'Acabou. Levanta devagar.':(ROLA.find(y=>y[0]===x.n)||[])[2]||'Tu deixou rolando.';etapa='rolou';palavras=[];bolhas=[];S.acende();vibra([40,60,40]);tw('fogo',.8,240);setTimeout(()=>tw('fogo',0,700,meio),500);cara('aperta');olha(0,-.2);paraR();cena(id,{nome:'rolou',titulo:`${x.n}.`,t:68,dito:dica,precisa:true,semVolta:true,pri:['Tô indo',()=>rolouFim(x)],sec:x.mais?['Já era, depois vejo',()=>{est.rola=est.rola.filter(y=>y.id!==x.id);guarda();casa()}]:['Mais 5',()=>{est.rola=est.rola.map(y=>y.id===x.id?{...y,mais:1,em:Date.now()+3e5}:y);guarda();casa()}],...TELA(122)})}
 function rolouFim(x){est.rola=est.rola.filter(y=>y.id!==x.id);if(x.n==='Cochilo'){guarda();return casa()}registra(x.n);guarda();trava='esquecer';fecha('Salvou.',d('A roupa agradece. O fogão também.','Um a menos na cabeça.','Feito.'))}
 
 /* maré: ela enche a tela e desce com o tempo. o tempo não para entre um passo e outro */
@@ -1683,7 +1693,7 @@ function fala(o={}){
   if(!podeOuvir())return escreveFala('',o);
   const id=nova(),v=o.volta||lar;ouvindo=id;ouvido='';depFala=o.dep||null;soFala=!!o.so;raiz=null;palavras=[];bolhas=[];cara('feliz','aperta');olha(0,-.3);vibra(18);
   cena(id,{nome:'fala',titulo:o.t||'Fala.',t:o.t?60:88,dito:o.di||'“Me lembra às 18h de…”',precisa:true,semVolta:soFala,volta:()=>{paraDeOuvir();v()},pri:['Pronto',()=>{const x=ouvido;if(x){paraDeOuvir();ouviu(x)}else if(ouveN())NAT.paraOuvir();else paraDeOuvir(naoPeguei)}],sec:['Prefiro escrever',()=>{paraDeOuvir();escreveFala('',o)}],...TELA(132)});
-  if(ouveN())NAT.ouvir();else ouveW(id)
+  esperaRu();if(ouveN())NAT.ouvir();else ouveW(id)
 }
 function paraDeOuvir(f){ouvindo=-1;if(recW){const r=recW;recW=null;try{r.onend=r.onresult=r.onerror=null;r.abort()}catch(e){}}if(ouveN()){try{NAT.calarOuvido()}catch(e){}}if(f)f()}
 /* no navegador quem transcreve é ele. no aplicativo é o próprio celular */
@@ -1740,7 +1750,7 @@ function pedidos(pg=0,volta=meuDia){const id=nova(),L=[...est.pedidos].sort((a,b
 const pedVencidos=()=>real||sim?[]:est.pedidos.filter(x=>x.em<=Date.now()).sort((a,b)=>b.em-a.em);
 const cala_=()=>{try{NAT&&NAT.parar()}catch(e){}};
 function pedFeito(){const id=nova();cara('feliz');olha(0,-.4);cena(id,{nome:'marcou',titulo:'Feito.',t:84,dito:d('Um a menos na cabeça.','Uma coisa a menos.','Um a menos.'),precisa:true,semVolta:true,pri:['Valeu',lar],...TELA(132)});if(soFala&&NAT&&NAT.fechar)setTimeout(()=>{if(id===vez)lar()},5000)}
-function pedToca(x,dep){
+function pedToca(x,dep){paraR();
   const id=nova(),passou=Date.now()-x.em>18e5;etapa='pedido';raiz=null;palavras=[];bolhas=[];S.acende();vibra([40,60,40]);tw('fogo',.8,240);setTimeout(()=>tw('fogo',0,700,meio),500);cara('aperta');olha(0,-.2);
   const fim=()=>{cala_();registra(x.t);x.rep?poeHora(x,proxRep(x.rep,x.m)):tiraPed(x);S.salva();solta(14);dep?dep():pedFeito()};
   cena(id,{nome:'pedido',titulo:ponto_(x.t),t:x.t.length<18?72:x.t.length<40?54:42,dito:x.ev?`É ${quandoPed(x.ev,1)}.`:passou?`Era ${quandoPed(x.em,1)}.`:'Tu me pediu.',precisa:true,semVolta:true,pri:[x.ev&&x.ev>Date.now()?'Tô indo':'Fiz',fim],sec:x.mais||passou?['Agora não, depois',()=>{cala_();quandoLembro(x)}]:['Mais 5',()=>{cala_();const y=est.pedidos.find(z=>z.id===x.id)||x;y.mais=1;y.em=noMin(Date.now()+3e5);guarda();lar()}],links:x.x?[['Ver tudo',()=>{cala_();verTexto(x,()=>pedToca(x,dep))}]]:null,...TELA(122)})
@@ -1771,7 +1781,7 @@ window.faiscaAgenda=j=>{try{AGE=JSON.parse(j)}catch(e){return}const vivos=new Se
 const remarca=()=>{if(typeof marcaIphone==='function')marcaIphone()};
 function verAgenda(pg=0){const id=nova(),L=agendaDe(7);raiz=null;cara('leve');olha(0,-.3);cena(id,{titulo:L.length?'Tua agenda.':'Semana livre.',t:62,dito:L.length?'Toca pra eu te chamar antes.':'',precisa:true,volta:()=>pg?verAgenda(pg-1):meuDia(),linhas:L.slice(pg*5,pg*5+5).map(x=>[x.t,x.d?quandoPed(x.em).split(',')[0].replace(/^\d.*/,'hoje'):quandoPed(x.em),()=>x.d?0:verEv(x,()=>verAgenda(pg))]),pri:['Voltar pro dia',meuDia],sec:L.length>pg*5+5?['Ver mais',()=>verAgenda(pg+1)]:null,...TELA(80)})}
 function verEv(x,volta){const id=nova(),a=antesE(x),poe=v=>()=>{est.agx[chE(x)]=v;guarda();remarca();S.toque();volta()};cara('leve');olha(0,-.3);cena(id,{titulo:ponto_(x.t),t:x.t.length<18?64:46,dito:`É ${quandoPed(x.em,1)}. Te chamo quando?`,precisa:true,volta,tags:[[60,'1 hora antes'],[30,'30 min antes'],[10,'10 min antes'],[0,'Na hora'],['nao','Não me chama']].map(([v,n])=>[n,poe(v),(v==='nao'?null:v)===a]),...TELA(88)})}
-function agendaToca(){const x=AGE.find(y=>chE(y)===rTocou)||AGE.filter(y=>!y.d&&y.em>Date.now()-9e5).sort((a,b)=>a.em-b.em)[0];if(!x)return lar();const p={id:-1,t:x.t,em:x.em-(antesE(x)||0)*6e4,ev:x.em,rep:null,m:0,mais:0,x:''};const id=nova();etapa='agenda';raiz=null;palavras=[];bolhas=[];S.acende();vibra([40,60,40]);cara('aperta');olha(0,-.2);
+function agendaToca(){const x=AGE.find(y=>chE(y)===rTocou)||AGE.filter(y=>!y.d&&y.em>Date.now()-9e5).sort((a,b)=>a.em-b.em)[0];if(!x)return lar();const p={id:-1,t:x.t,em:x.em-(antesE(x)||0)*6e4,ev:x.em,rep:null,m:0,mais:0,x:''};const id=nova();etapa='agenda';paraR();raiz=null;palavras=[];bolhas=[];S.acende();vibra([40,60,40]);cara('aperta');olha(0,-.2);
   cena(id,{nome:'pedido',titulo:ponto_(x.t),t:x.t.length<18?72:50,dito:x.em>Date.now()?`É ${quandoPed(x.em,1)}. Faltam ${durou(Math.max(1,Math.round((x.em-Date.now())/6e4)))}.`:'É agora.',precisa:true,semVolta:true,pri:['Tô indo',()=>{cala_();lar()}],sec:['Mais 5',()=>{cala_();const y=poePed({...p,em:Date.now()+3e5,via:'agenda'});y.mais=1;guarda();lar()}],...TELA(122)})}
 
 /* ----- mensagem que ficou sem resposta (só Android): ela vê quem e quando. o texto ela não abre ----- */
@@ -2025,7 +2035,7 @@ function calma({W=390,H=700,som=nada,vibra=nada,ciclos=12,puxa=4,solta=6}={}){
   };
   return J
 }
-return{cobra,voo,jato,calma,DURA,ESC}
+return{cobra,voo,jato,calma,faisca,DURA,ESC}
 })();
 /* ---------- passar o tempo: cobrinha, voo e jato, desenhados na mesma tela do app ----------
    Jg guarda o jogo aberto. qualquer tela nova (alarme, lembrete, voltar) passa por nova() e fecha ele. */
@@ -2041,7 +2051,7 @@ function jatoSom(v){
   if(!v&&jatoN){const{s,g,c:x}=jatoN,t=x.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(.0001,t,.12);s.stop(t+.9);jatoN=null}
 }
 let qualJ=0;
-const somJ=(n,f)=>SJ[n]&&SJ[n](f),PECAS_J=['jcobra','jvoo','jjato','jteclas','jachou','jtoca','jvisor','jpausa'];
+const somJ=(n,f)=>SJ[n]&&SJ[n](f),PECAS_J=['jr0','jr1','jr2','jr3','jr4','jr5','jcobra','jvoo','jjato','jteclas','jachou','jtoca','jvisor','jpausa'];
 const poeJ=(...L)=>PECAS_J.forEach(i=>$(i).hidden=!L.includes(i));
 function fechaJ(){if(Jg.q==='calma')acesa(false);Jg=null;jatoSom(false);$('jtoca').classList.remove('calma');poeJ();$('area').classList.remove('voando')}
 const lugar=(i,x,y,w,h)=>$(i).style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
@@ -2064,8 +2074,9 @@ async function fimJ(){
   const g=Jg,v=g.q!=='cobra';await new Promise(r=>setTimeout(r,g.q==='calma'?2200:v?1700:900));if(Jg!==g)return;const id=nova();if(v)Jg={...g,veu:0};
   cara('feliz');olha(0,-.3);cena(id,{nome:'jogo',titulo:g.q==='calma'?'Tudo apagado.':g.q==='voo'?'Amanheceu.':v?'Brilhou.':'Acabou a bateria.',t:v?66:62,dito:g.q==='calma'?'Menos a brasa.':g.q==='voo'?'A cidade acordou contigo.':v?g.j.fala:'O celular antigo durava uma semana. Este, dois minutos.',precisa:true,semVolta:true,pri:['Já deu',()=>casa()],sec:g.vezes<2?[g.q==='calma'?'Mais um pouco':'Mais uma',()=>jogar(g.q,2)]:null,...(v?{bola:false}:TELA(118))})
 }
-const noiteJ=()=>Jg.q==='calma'||Jg.q!=='escolha'&&Jg.veu===undefined;
+const noiteJ=()=>Jg.q==='calma'||Jg.q!=='escolha'&&Jg.q!=='ruido'&&Jg.veu===undefined;
 function andaJ(dt){
+  if(Jg.q==='ruido')return andaR(dt);
   if(Jg.q==='escolha'){if(!parado())for(const l of Jg.L)l[0].anda(dt);return}
   if(Jg.veu!==undefined){Jg.veu=Math.min(1,Jg.veu+dt*2.5);Jg.j.anda(dt);return}
   if(Jg.parou)return;if(Jg.q==='jato'&&(Jg.j.ligado()&&somLigado)!==!!jatoN)jatoSom(Jg.j.ligado()&&somLigado);const f=Jg.j.fim;Jg.j.anda(dt);if(Jg.q==='calma')calmaJ();if(Jg.j.fim&&!f)fimJ();
@@ -2077,6 +2088,7 @@ function calmaJ(){
   const a=g.j.ar();if(!somLigado||g.j.fim){jatoSom(false);return}if(!jatoN)jatoSom(true);if(jatoN){const t=jatoN.c.currentTime,u=Math.abs(a);jatoN.g.gain.setTargetAtTime(.0001+(a>0?.028:.042)*Math.sin(Math.PI*Math.min(1,u)),t,.12);jatoN.f.frequency.setTargetAtTime(a>0?420+u*620:900-u*520,t,.12)}
 }
 function pintaJ(){
+  if(Jg.q==='ruido')return pintaR();
   if(Jg.q==='escolha'){c.fillStyle=CLARO;c.fillRect(0,0,W,H);for(const[j,x,y,w,h,z,dy]of Jg.L){c.save();c.beginPath();c.roundRect(x,y,w,h,32);c.clip();c.translate(x,y);if(z){c.scale(z,z);c.translate(0,-dy)}j.pinta(c);c.restore()}return}
   if(Jg.q!=='cobra'){Jg.j.pinta(c);if(Jg.veu&&Jg.q!=='calma'){for(const[a,b]of[[0,H*.42],[H,H*.7]]){const g=c.createLinearGradient(0,a,0,b);g.addColorStop(0,`rgba(233,235,238,${.96*Jg.veu})`);g.addColorStop(.62,`rgba(233,235,238,${.9*Jg.veu})`);g.addColorStop(1,'rgba(233,235,238,0)');c.fillStyle=g;c.fillRect(0,Math.min(a,b),W,Math.abs(b-a))}}return}
   const{j,x,y,b}=Jg,w=j.W;c.fillStyle=TINTA;c.fillRect(0,0,W,H);c.fillStyle='#4A5160';c.beginPath();c.roundRect(x-14,66,w+28,b-66,[20,20,34,34]);c.fill();c.fillStyle='#2B303C';c.beginPath();c.roundRect(x-14,68,w+28,b-68,[19,19,33,33]);c.fill();
@@ -2097,6 +2109,92 @@ addEventListener('keyup',()=>{if(Jg&&Jg.q==='jato')Jg.j.solta()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(cobraViva()||vooVivo()||jatoVivo()||calmaViva())){if(Jg.q==='jato')Jg.j.solta();jatoSom(false);Jg.parou=true;$('jpausa').hidden=false}});
 $('jpausa').onclick=()=>{if(Jg)Jg.parou=false;$('jpausa').hidden=true};
 /* </jogo> */
+/* <ruido> */
+/* ruídos feitos na hora, por conta: nenhum arquivo, nenhuma internet.
+   cada um vira dois trechos (60 e 47 s) que tocam juntos em volta: quando um emenda, baixo e macio, o outro cobre */
+const RUIDO=(()=>{
+const SR=24000,TAU=Math.PI*2,NOMES=['Marrom','Rosa','Branco','Chuva','Mar','Ventilador'],w=()=>Math.random()*2-1;
+const marrom=()=>{let v=0;return()=>v=(v+.026*w())/1.026},rosa=()=>{let a=0,b=0,d=0;return()=>{const x=w();a=.99765*a+x*.099;b=.963*b+x*.2965;d=.57*d+x*1.0527;return(a+b+d+x*.1848)*.2}},passa=hz=>{const k=1-Math.exp(-TAU*hz/SR);let v=0;return(x,q=k)=>v+=q*(x-v)};
+const FAZ={
+  Marrom:x=>{const m=marrom();for(let i=0;i<x.length;i++)x[i]=m()},
+  Rosa:x=>{const r=rosa();for(let i=0;i<x.length;i++)x[i]=r()},
+  Branco:x=>{const p=passa(6500);for(let i=0;i<x.length;i++)x[i]=p(w())},
+  /* chuva na janela: um fundo rosa e pingo por cima */
+  Chuva:x=>{const r=rosa(),p=passa(700),n=x.length;for(let i=0;i<n;i++){const v=r();x[i]=(v-p(v)*.55)*(.9+.1*Math.sin(i/SR*.7))}
+    for(let k=0;k<n/SR*70;k++){const i0=Math.random()*(n-900)|0,g=Math.random()<.06,f=g?420+Math.random()*500:1300+Math.random()*2600,a=(g?.5:.34)*Math.random()**2,d=g?260:70+Math.random()*90;for(let i=0;i<d*5;i++)x[i0+i]+=a*Math.sin(TAU*(f+i*.5)*i/SR)*Math.exp(-i/d)}},
+  /* mar: cada onda chega devagar, quebra e volta */
+  Mar:x=>{const r=rosa(),m=marrom(),p=passa(500);let ini=0,dura=9,forca=1;for(let i=0;i<x.length;i++){const t=i/SR;if(t-ini>dura){ini=t;dura=8+Math.random()*5;forca=.75+Math.random()*.25}const u=(t-ini)/dura,e=forca*(u<.38?(u/.38)**2.2:(1-(u-.38)/.62)**1.7),hz=350+e*3600;x[i]=p(r(),1-Math.exp(-TAU*hz/SR))*(.16+e)+m()*.35*(.5+e*.4)}},
+  Ventilador:x=>{const m=marrom(),p=passa(1100),q=passa(1100);for(let i=0;i<x.length;i++){const t=i/SR;x[i]=(q(p(w()))*.8+m()*.5)*(1+.07*Math.sin(TAU*.27*t)+.05*Math.sin(TAU*19*t))+.022*Math.sin(TAU*118*t)+.01*Math.sin(TAU*236*t)}}
+};
+/* todos com a mesma altura pro ouvido: conta mais o que a caixinha do celular consegue tocar */
+const ALVO=.065;
+function amostra(k,seg=60){
+  const x=new Float32Array(SR*seg);FAZ[k](x);const p=passa(500);let a=0,b=0,m=0;for(let i=0;i<x.length;i++){const h=x[i]-p(x[i]);a+=h*h;b+=x[i]*x[i];m=Math.max(m,Math.abs(x[i]))}
+  const g=Math.min(ALVO/(Math.sqrt(a/x.length)+.12*Math.sqrt(b/x.length)),.8/m);for(let i=0;i<x.length;i++)x[i]*=g;return x
+}
+function onda(x,de,ate){
+  const n=ate-de,f=SR*.9|0,b=new ArrayBuffer(44+n*2),v=new DataView(b),s=(o,t)=>[...t].forEach((q,i)=>v.setUint8(o+i,q.charCodeAt(0))),d=new Int16Array(b,44);s(0,'RIFF');v.setUint32(4,36+n*2,true);s(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,SR,true);v.setUint32(28,SR*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);s(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)d[i]=x[de+i]*Math.sin(Math.PI/2*Math.min(1,i/f,(n-1-i)/f))*32767;return b
+}
+const trechos=k=>{const x=amostra(k);return[onda(x,0,x.length),onda(x,SR*6,SR*53)]};
+
+/* ---------- a cara de cada um ---------- */
+const anel=(c,x,y,r,l,q)=>{c.strokeStyle=q;c.lineWidth=l;c.beginPath();c.arc(x,y,r,0,TAU);c.stroke()},h=(i,k)=>{const v=Math.sin(i*127.1+k*311.7)*43758.5453;return v-Math.floor(v)};
+const morro=(c,W,H,y,a,l,f,q)=>{c.fillStyle=q;c.beginPath();c.moveTo(0,H);for(let x=0;x<=W+6;x+=6)c.lineTo(x,y+Math.sin(x/l+f)*a+Math.sin(x/l*.43+f*.6)*a*.6);c.lineTo(W,H);c.fill()};
+const CARA={
+  Marrom(c,W,H,t){c.fillStyle='#8A5533';c.fillRect(0,0,W,H);['#774628','#65391F','#542D18','#432312'].forEach((q,i)=>morro(c,W,H,H*(.24+i*.19),9-i,34+i*9,t*(.5-i*.07)+i*2,q))},
+  Rosa(c,W,H,t){c.fillStyle='#F3A9B8';c.fillRect(0,0,W,H);const n=11,l=W/n;for(let i=0;i<n;i++){const a=H*(.78/(1+i*.22)+.05)*(1+.1*Math.sin(t*1.3+i*1.7));c.fillStyle=i%2?'#D65A7E':'#E27896';c.beginPath();c.roundRect(i*l+2,H-a,l-4,a+20,l/2);c.fill()}},
+  Branco(c,W,H,t){c.fillStyle='#C6CBD4';c.fillRect(0,0,W,H);const q=11;for(let y=0,i=0;y<H;y+=q)for(let x=0;x<W;x+=q,i++){const a=.5+.5*Math.sin(t*(.8+h(i,2)*1.6)+h(i,1)*TAU);c.fillStyle=h(i,3)>.5?`rgba(255,255,255,${.75*a})`:`rgba(110,118,134,${.42*a})`;c.fillRect(x,y,q-1,q-1)}},
+  Chuva(c,W,H,t){c.fillStyle='#3D6E9E';c.fillRect(0,0,W,H);c.fillStyle='#2C5480';c.fillRect(0,H*.8,W,H);c.lineCap='round';for(let i=0;i<26;i++){const u=(h(i,1)+t*(.32+h(i,4)*.2))%1,x=h(i,2)*(W+40)-10-u*16,y=u*H*.95-12;c.strokeStyle=`rgba(214,234,250,${.35+h(i,3)*.5})`;c.lineWidth=2.5;c.beginPath();c.moveTo(x,y);c.lineTo(x-4,y+15);c.stroke()}for(let i=0;i<4;i++){const u=(t*.5+i*.27)%1;c.strokeStyle=`rgba(214,234,250,${.6*(1-u)})`;c.lineWidth=2;c.beginPath();c.ellipse(W*(.2+i*.22),H*.89+(i%2)*8,4+u*16,1.5+u*4,0,0,TAU);c.stroke()}},
+  Mar(c,W,H,t){c.fillStyle='#F9D3A8';c.fillRect(0,0,W,H);c.fillStyle='#FFF1D6';c.beginPath();c.arc(W*.26,H*.27,17,0,TAU);c.fill();['#2FA7AE','#1C8F98','#12747E','#0C5B66'].forEach((q,i)=>{const y=H*(.46+i*.14)+Math.sin(t*.55+i)*5;morro(c,W,H,y-3,5,24+i*5,t*.8+i*2.2,'rgba(255,255,255,.75)');morro(c,W,H,y,5,24+i*5,t*.8+i*2.2,q)})},
+  Ventilador(c,W,H,t){c.fillStyle='#EBDCC0';c.fillRect(0,0,W,H);c.fillStyle='#D8C5A2';c.fillRect(0,H*.86,W,H);const x=W*.5,y=H*.42,r=Math.min(W,H)*.33;c.fillStyle='#2F7F86';c.fillRect(x-5,y+r*.8,10,H*.88-y-r*.8);c.beginPath();c.ellipse(x,H*.89,r*.62,8,0,0,TAU);c.fill();c.fillStyle='rgba(255,255,255,.45)';c.beginPath();c.arc(x,y,r,0,TAU);c.fill();c.save();c.translate(x,y);c.rotate(t*2.6);for(let i=0;i<4;i++){c.rotate(TAU/4);c.fillStyle='#3FA7AE';c.beginPath();c.moveTo(4,0);c.bezierCurveTo(r*.3,-r*.55,r*.85,-r*.5,r*.84,-r*.08);c.bezierCurveTo(r*.7,r*.12,r*.3,r*.1,4,0);c.fill()}c.restore();for(const q of[1,.72,.44])anel(c,x,y,r*q,q===1?5:1.6,q===1?'#2F7F86':'rgba(47,127,134,.55)');c.fillStyle='#F2B33D';c.beginPath();c.arc(x,y,r*.17,0,TAU);c.fill()}
+};
+/* ela de fone */
+function fone(c,x,y,r){c.strokeStyle='#12151C';c.lineCap='round';c.lineWidth=r*.17;c.beginPath();c.arc(x,y,r*1.1,Math.PI*1.03,-Math.PI*.03);c.stroke();c.fillStyle='#12151C';for(const s of[-1,1]){c.beginPath();c.roundRect(x+s*r*1.08-r*.2,y-r*.34,r*.4,r*.72,r*.18);c.fill()}}
+return{NOMES,SR,amostra,trechos,CARA,fone}
+})();
+/* ---------- ruídos: tocam em volta, seguem com a pessoa pelo app e com a tela apagada.
+   calam quando um alarme ou lembrete toca, e esperam enquanto ela fala ---------- */
+let ruido='',ultR=RUIDO.NOMES[0],somR=null,planoB=null,esperaR=false,trocaR=0;const guardaR={};
+function endR(k){if(guardaR[k])return guardaR[k];for(const q in guardaR){if(q===ruido)continue;guardaR[q].u.forEach(u=>URL.revokeObjectURL(u));delete guardaR[q]}const b=RUIDO.trechos(k);return guardaR[k]={b,u:b.map(x=>URL.createObjectURL(new Blob([x],{type:'audio/wav'})))}}
+/* sem tocador de áudio (página que bloqueia): toca por dentro do navegador, só com a tela aberta */
+async function tocaB(k){
+  calaB();const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),g=c.createGain();planoB={c,k};g.gain.value=1;g.connect(c.destination);
+  for(const b of endR(k).b){const d=new Int16Array(b,44),B=c.createBuffer(1,d.length,RUIDO.SR),x=B.getChannelData(0);for(let i=0;i<d.length;i++)x[i]=d[i]/32768;const s=c.createBufferSource();s.buffer=B;s.loop=true;s.connect(g);s.start()}c.resume()
+}
+function calaB(){if(planoB){try{planoB.c.close()}catch(e){}planoB=null}}
+function tocaR(k){
+  const n=++trocaR,velho=ruido;calaB();const t=endR(k);ruido=ultR=k;esperaR=false;
+  if(!somR){somR=[new Audio(),new Audio()];for(const a of somR){a.loop=true;a.preload='auto';a.setAttribute('playsinline','')}
+    /* ligação, fone que saiu, pausa na tela bloqueada: um para, os dois param */
+    somR[0].addEventListener('pause',()=>{const m=trocaR;setTimeout(()=>{if(ruido&&!esperaR&&!planoB&&m===trocaR&&somR[0].paused)paraR()},400)})}
+  somR.forEach((a,i)=>{if(velho!==k||!a.src)a.src=t.u[i];const p=a.play();if(p)p.catch(e=>{if(!i&&n===trocaR&&e.name!=='AbortError'&&ruido===k)tocaB(k)})});
+  try{const m=navigator.mediaSession;if(m){m.metadata=new MediaMetadata({title:/^(Chuva|Mar$|Vent)/.test(k)?k:'Ruído '+k.toLowerCase(),artist:'Faísca',artwork:[{src:capaR(k),sizes:'256x256',type:'image/png'}]});m.playbackState='playing';m.setActionHandler('play',()=>tocaR(ultR));m.setActionHandler('pause',()=>paraR());m.setActionHandler('stop',()=>paraR())}}catch(e){}
+  mostraR()
+}
+function capaR(k){const v=document.createElement('canvas');v.width=v.height=256;const c=v.getContext('2d');RUIDO.CARA[k](c,256,256,1);c.fillStyle='#FF4B1F';c.beginPath();c.arc(128,132,56,0,Math.PI*2);c.fill();RUIDO.fone(c,128,132,56);return v.toDataURL('image/png')}
+function paraR(){if(!ruido)return;ruido='';esperaR=false;trocaR++;calaB();if(somR)for(const a of somR)a.pause();try{navigator.mediaSession.playbackState='paused'}catch(e){}mostraR()}
+/* ela fala, o ruído espera */
+function esperaRu(){if(!ruido)return;esperaR=true;trocaR++;if(planoB)planoB.c.suspend();else if(somR)for(const a of somR)a.pause()}
+function voltaRu(){setTimeout(()=>{if(!esperaR||!ruido||ouvindo!==-1)return;if(planoB){esperaR=false;planoB.c.resume()}else tocaR(ruido)},500)}
+function mostraR(){const b=$('ru');b.hidden=!ruido;if(ruido){b.firstChild.textContent=ruido;b.setAttribute('aria-label','Parar o ruído: '+ruido)}RUIDO.NOMES.forEach((k,i)=>$('jr'+i).setAttribute('aria-pressed',k===ruido))}
+$('ru').onclick=()=>paraR();
+$('som').addEventListener('click',()=>setTimeout(()=>{if(!somLigado)paraR()}));
+RUIDO.NOMES.forEach((k,i)=>$('jr'+i).onclick=()=>{vibra(12);k===ruido?paraR():tocaR(k)});
+function ruidos(){
+  const id=nova();S.toque();raiz=null;palavras=[];bolhas=[];guardaB();
+  cena(id,{nome:'jogo',titulo:'Barulho bom.',t:54,volta:()=>tudo(),bola:false}).then(()=>{if(id!==vez)return;
+    const y=$('topo').offsetTop+$('topo').offsetHeight+16,h=(H-y-24-24)/3;Jg={q:'ruido',h,t:0,L:RUIDO.NOMES.map((k,i)=>[k,24+(i%2)*177,y+(i/2|0)*(h+12),0,k===ruido?1:0])};Jg.L.forEach(([,x,y],i)=>lugar('jr'+i,x,y,165,h));poeJ(...RUIDO.NOMES.map((k,i)=>'jr'+i));mostraR()})
+}
+/* só o que toca se mexe, com ela em cima, de fone */
+function andaR(dt){Jg.t+=dt;for(const l of Jg.L){const on=l[0]===ruido&&!esperaR;if(on&&!parado())l[3]+=dt;l[4]+=((on?1:0)-l[4])*Math.min(1,dt*9)}}
+function pintaR(){
+  c.fillStyle=CLARO;c.fillRect(0,0,W,H);
+  for(const[k,x,y,t,on]of Jg.L){const w=165,h=Jg.h;c.save();c.beginPath();c.roundRect(x,y,w,h,32);c.clip();c.translate(x,y);RUIDO.CARA[k](c,w,h,t+1);
+    if(on>.02){const b=parado()?0:Math.sin(Jg.t*2.1),r=25*on,X=w-42,Y=46+b*3;c.save();c.translate(X,Y);c.rotate(b*.07);JOGOS.faisca(c,0,0,r,{t:Jg.t,olho:'feliz',semHalo:true});RUIDO.fone(c,0,0,r);c.restore()}
+    c.restore();if(on>.02){c.globalAlpha=on;c.strokeStyle=TINTA;c.lineWidth=4;c.beginPath();c.roundRect(x+2,y+2,w-4,h-4,30);c.stroke();c.globalAlpha=1}}
+}
+/* </ruido> */
 /* avisos na tela de bloqueio. daqui só sai hora e tipo: nunca nome, lugar, valor ou o que a pessoa escreveu */
 const CARTEIRO='https://faisca-avisos.marllon-costa.workers.dev',avLe=()=>{try{return JSON.parse(localStorage.getItem('faisca-avisos'))||{}}catch(e){return{}}},avPoe=x=>{try{localStorage.setItem('faisca-avisos',JSON.stringify({...avLe(),...x}))}catch(e){}};
 const FRASES={acordar:['O dia começou.','Toca aqui. Eu abro a janela.'],arrumar:['Bora se vestir.','Toca aqui. Eu conto o tempo contigo.'],porta:['Porta.','Toca aqui. Só falta abrir.'],cheguei:['Bate o ponto.','Antes de sentar.'],noite:['Dois minutos?','Pra amanhã ser fácil.'],volta:['Guardei uma coisa tua.','Toca que eu te mostro.'],oi:['Tô aqui.','Toca aqui que a tela abre.']};
@@ -2806,7 +2904,7 @@ const depoisDela=()=>est.pronto?ajustes():APPLE&&!APP&&!ficouAqui?instala():abre
 function asHistorias(){const id=nova(),v=(n,s,k)=>[n,s,()=>HIST.conta(asHistorias,'ver',k)];S.toque();cara('feliz');olha(0,-.3);cena(id,{titulo:'Qual história?',t:62,precisa:true,volta:depoisDela,linhas:[v('O arroz','quem esquece','arroz'),v('A reunião','quem viaja','lua'),v('A manhã','quem se atrasa','rua'),v('A louça','quem trava','pia')],r:96,corpo:{...LIMPA,luzR:1100}})}
 /* </historia> */
 /* ícone que volta do fundo não recarrega sozinho: se saiu versão nova, troca, mas nunca em cima de alarme, pergunta ou história */
-const VERSAO_='faisca-9fc8eda5d9';let saiuNova=false;
+const VERSAO_='faisca-f313739a0a';let saiuNova=false;
 const parada_=()=>!document.hidden&&(NAVEGA.includes(atual)||atual==='pedeaviso')&&atual!=='hist'&&!real&&location.hash.length<2&&!naHora(45);
 async function trocaVersao(){if(!saiuNova)return;for(let i=0;i<12;i++){const k=(await caches.keys()).filter(x=>x!=='faisca-letras'&&x.startsWith('faisca-'));if(k.length===1){if(k[0]===VERSAO_)saiuNova=false;else if(parada_())location.reload();return}await new Promise(r=>setTimeout(r,500))}}
 if('serviceWorker'in navigator&&window.isSecureContext){const sw=navigator.serviceWorker;sw.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(document.hidden)return;r.update().catch(()=>{});trocaVersao().catch(()=>{})})).catch(()=>{});sw.addEventListener('controllerchange',()=>{saiuNova=true;trocaVersao().catch(()=>{})})}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
