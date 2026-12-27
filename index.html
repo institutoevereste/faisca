@@ -2030,9 +2030,16 @@ return{cobra,voo,jato,calma,DURA,ESC}
 /* ---------- passar o tempo: cobrinha, voo e jato, desenhados na mesma tela do app ----------
    Jg guarda o jogo aberto. qualquer tela nova (alarme, lembrete, voltar) passa por nova() e fecha ele. */
 const SJ={tecla(){nota(1250,0,.035,.014,0,'square')},come(f){nota(f*2,0,.07,.035,0,'square');nota(f*3,.07,.11,.03,0,'square')},acha(){[523,659,784,1047].forEach((f,i)=>nota(f,i*.08,.13,.035,0,'square'))},morde(){nota(300,0,.28,.045,90,'square')},bateria(){nota(880,0,.09,.03,0,'square');nota(880,.16,.09,.03,0,'square')},fim(){[784,659,523,392].forEach((f,i)=>nota(f,i*.13,.18,.03,0,'square'))},
-  pula(){nota(330,0,.13,.1,560)},quica(){nota(150,0,.12,.13,70,'sine')},janela(f){nota(f,0,.32,.11);nota(f*2,.01,.2,.03,0,'sine')},bate(){nota(190,0,.22,.17,60,'sine')},amanhece(){[392,494,587,784,988].forEach((f,i)=>nota(f,i*.16,.7,.1))},brilha(f){nota(f*2,0,.5,.12);nota(f*3,.06,.6,.05,0,'sine')},puxa(){nota(196,0,1.8,.06,262,'sine')},solta(){nota(262,0,2.6,.06,165,'sine')},apaga(){nota(440,0,.5,.09,330,'sine')},noite(){[330,262,196].forEach((f,i)=>nota(f,i*.5,1.8,.07,0,'sine'))},molha(){sopro(.9,.14,2400,700);nota(300,0,.3,.06,110,'sine')}};
-/* o chiado do jato: um só, que abre e fecha com o dedo */
-let jatoN=null;function jatoSom(v){if(!v&&!jatoN)return;const c=audio();if(v&&c&&!jatoN){const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=chiado;s.loop=true;f.type='bandpass';f.frequency.value=2100;f.Q.value=.6;g.gain.value=.0001;s.connect(f);f.connect(g);g.connect(mestre);s.start();jatoN={s,g,f,c}}if(!jatoN)return;const{s,g,c:x}=jatoN,t=x.currentTime;g.gain.cancelScheduledValues(t);if(v&&c)g.gain.setTargetAtTime(.075,t,.03);else{g.gain.setTargetAtTime(.0001,t,.05);s.stop(t+.4);jatoN=null}}
+  pula(){nota(330,0,.13,.1,560)},quica(){nota(150,0,.12,.13,70,'sine')},janela(f){nota(f,0,.32,.11);nota(f*2,.01,.2,.03,0,'sine')},bate(){nota(190,0,.22,.17,60,'sine')},amanhece(){[392,494,587,784,988].forEach((f,i)=>nota(f,i*.16,.7,.1))},brilha(f){nota(f*2,0,.5,.12);nota(f*3,.06,.6,.05,0,'sine')},puxa(){nota(196,0,1.8,.06,262,'sine')},solta(){nota(262,0,2.6,.06,165,'sine')},apaga(){nota(440,0,.5,.09,330,'sine')},noite(){[330,262,196].forEach((f,i)=>nota(f,i*.5,1.8,.07,0,'sine'))},molha(){sopro(.9,.06,900,380);nota(260,0,.3,.05,110,'sine')}};
+/* o som do jato é ruído marrom: grave, macio e baixo. o acalmar usa o sopro claro, bem de leve. um som só, que abre e fecha com o dedo */
+function marrom(c){const n=c.sampleRate*6|0,k=c.sampleRate*.5|0,x=new Float32Array(n+k);let v=0,m=0;for(let i=0;i<n+k;i++){v=(v+.02*(Math.random()*2-1))/1.02;x[i]=v}for(let i=0;i<n;i++){if(i<k){const u=i/k;x[i]=x[i]*Math.sqrt(u)+x[n+i]*Math.sqrt(1-u)}m=Math.max(m,Math.abs(x[i]))}const b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=x[i]/m;return b}
+let jatoN=null,marromB=null;const JATO_G=.08;
+function arNo(c,sai,buf,tipo,hz){const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=buf;s.loop=true;f.type=tipo;f.frequency.value=hz;f.Q.value=.6;g.gain.value=.0001;s.connect(f);f.connect(g);g.connect(sai);s.start();return{s,g,f,c}}
+function jatoSom(v){
+  if(!v&&!jatoN)return;const c=audio(),ar=!!Jg&&Jg.q==='calma';
+  if(v&&c&&!jatoN){if(!ar&&!marromB)marromB=marrom(c);jatoN=ar?arNo(c,mestre,chiado,'bandpass',420):arNo(c,mestre,marromB,'lowpass',650);if(!ar)jatoN.g.gain.setTargetAtTime(JATO_G,c.currentTime,.14)}
+  if(!v&&jatoN){const{s,g,c:x}=jatoN,t=x.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(.0001,t,.12);s.stop(t+.9);jatoN=null}
+}
 let qualJ=0;
 const somJ=(n,f)=>SJ[n]&&SJ[n](f),PECAS_J=['jcobra','jvoo','jjato','jteclas','jachou','jtoca','jvisor','jpausa'];
 const poeJ=(...L)=>PECAS_J.forEach(i=>$(i).hidden=!L.includes(i));
@@ -2799,7 +2806,7 @@ const depoisDela=()=>est.pronto?ajustes():APPLE&&!APP&&!ficouAqui?instala():abre
 function asHistorias(){const id=nova(),v=(n,s,k)=>[n,s,()=>HIST.conta(asHistorias,'ver',k)];S.toque();cara('feliz');olha(0,-.3);cena(id,{titulo:'Qual história?',t:62,precisa:true,volta:depoisDela,linhas:[v('O arroz','quem esquece','arroz'),v('A reunião','quem viaja','lua'),v('A manhã','quem se atrasa','rua'),v('A louça','quem trava','pia')],r:96,corpo:{...LIMPA,luzR:1100}})}
 /* </historia> */
 /* ícone que volta do fundo não recarrega sozinho: se saiu versão nova, troca, mas nunca em cima de alarme, pergunta ou história */
-const VERSAO_='faisca-287a8233f8';let saiuNova=false;
+const VERSAO_='faisca-9fc8eda5d9';let saiuNova=false;
 const parada_=()=>!document.hidden&&(NAVEGA.includes(atual)||atual==='pedeaviso')&&atual!=='hist'&&!real&&location.hash.length<2&&!naHora(45);
 async function trocaVersao(){if(!saiuNova)return;for(let i=0;i<12;i++){const k=(await caches.keys()).filter(x=>x!=='faisca-letras'&&x.startsWith('faisca-'));if(k.length===1){if(k[0]===VERSAO_)saiuNova=false;else if(parada_())location.reload();return}await new Promise(r=>setTimeout(r,500))}}
 if('serviceWorker'in navigator&&window.isSecureContext){const sw=navigator.serviceWorker;sw.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(document.hidden)return;r.update().catch(()=>{});trocaVersao().catch(()=>{})})).catch(()=>{});sw.addEventListener('controllerchange',()=>{saiuNova=true;trocaVersao().catch(()=>{})})}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
