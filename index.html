@@ -46,6 +46,8 @@ h1,.n{font-family:var(--titulo);font-weight:800;letter-spacing:-.045em;line-heig
 #txt{width:100%;height:60px;padding:0 24px;border-radius:30px;background:#FFF;color:var(--tinta);font-weight:700;-webkit-user-select:text;user-select:text}
 #txt::placeholder{color:#5B616E;font-weight:400;opacity:1}
 #tags{display:flex;flex-wrap:wrap;gap:8px}
+#tags.junta .pil{padding:0 18px}
+@media(max-height:760px){#tags.junta{gap:6px}#tags.junta .pil{min-height:48px}}
 .pil{min-height:56px;padding:0 22px;border-radius:28px;background:#FFF;color:var(--tinta);font-weight:700;text-align:left;transition:scale .16s ease-out,background .16s}
 .pil:active{scale:.97;background:#FFD9CC}
 .pil[aria-pressed=true]{background:var(--faisca)}
@@ -263,7 +265,7 @@ function rosto(){
 }
 
 /* ---------- a brasa da pessoa: cada uma nasce rachada de um jeito e queima nas cores das travas de quem cuida ---------- */
-const COR_T={comecar:[255,196,64],saida:[255,104,44],cama:[180,134,255],parar:[70,214,206],culpa:[255,118,164],gasto:[118,222,128],cheia:[255,230,150],esquecer:[126,198,255],evitar:[232,150,255],tempo:[255,172,136],chato:[208,224,104],minha:[255,240,220]};
+const COR_T={comecar:[255,196,64],saida:[255,104,44],cama:[180,134,255],parar:[70,214,206],culpa:[255,118,164],gasto:[118,222,128],cheia:[255,230,150],esquecer:[126,198,255],lua:[116,132,255],evitar:[232,150,255],tempo:[255,172,136],chato:[208,224,104],minha:[255,240,220]};
 let VEIO=PLACAS,veioS=0;const veios=()=>{const z=est.brasa?est.brasa.s:0;if(z!==veioS){veioS=z;VEIO=placas(z)}return VEIO},coresB=()=>(est.esc.length?est.esc:['saida']).slice(0,4).map(i=>COR_T[i]||COR_T.saida);
 /* contorno de carvão, com ou sem chama em cima */
 let JC={v:1,a:1,inc:0};
@@ -323,7 +325,7 @@ function minhaBrasa(){
   if(!est.brasa)nasceB();const id=nova(),b=est.brasa,v=vidaB();raiz=null;palavras=[];bolhas=[];cara('feliz');olha(.5,-.2);S.toque();
   cena(id,{nome:'brasa',titulo:b.n?b.n+'.':'Tua brasa.',t:66,dito:`${humorB(v)}${est.hora==='cor'?'':` Bateria ${Math.round(v*100)}%.`}`,precisa:true,volta:casa,pri:['Esquenta ela',()=>gesto()],sec:['A história dela',()=>historiaB()],links:[[b.n?'Trocar o nome':'Dar um nome',nomeB],['Por que essas cores?',porqueCor]],bola:false}).then(()=>{const[a,z]=zona(),r=clamp((z-a)/2/1.95,30,84);brasaEm(205,(a+z)/2+2,r);mola({...LIMPA,luzR:1100,x:46,y:Math.min(z-34,(a+z)/2+r*1.2),r:28},90,14);cutucaB('feliz',6)})
 }
-const NOME_COR={comecar:'Amarelo',saida:'Laranja',cama:'Roxo',parar:'Azul-verde',culpa:'Rosa',gasto:'Verde',cheia:'Dourado',esquecer:'Azul',evitar:'Lilás',tempo:'Pêssego',chato:'Limão',minha:'Branco'};
+const NOME_COR={comecar:'Amarelo',saida:'Laranja',cama:'Roxo',parar:'Azul-verde',culpa:'Rosa',gasto:'Verde',cheia:'Dourado',esquecer:'Azul',lua:'Anil',evitar:'Lilás',tempo:'Pêssego',chato:'Limão',minha:'Branco'};
 function porqueCor(){const id=nova();cara('leve');olha(0,-.4);cena(id,{titulo:'Ela queima nas tuas cores.',t:54,dito:'Nenhuma é igual a outra.',precisa:true,volta:minhaBrasa,linhas:(est.esc.length?est.esc:['saida']).slice(0,4).map(i=>[dado(i).n,NOME_COR[i]||'']),pri:['Que bonita',minhaBrasa],sec:['Mudar minhas travas',()=>escolher(()=>{refaz();minhaBrasa()})],bola:false}).then(()=>{const[a,z]=zona(),r=clamp((z-a)/2/1.95,22,70);brasaEm(195,(a+z)/2,r);mola({...LIMPA,luzR:1100,x:-60},90,16)})}
 function nomeB(){const id=nova();cara('leve','feliz');olha(0,-.5);const g=v=>{$('txt').blur();est.brasa.n=v[0].toUpperCase()+v.slice(1);guarda();S.salva();minhaBrasa()};cena(id,{titulo:'Como ela chama?',t:62,campo:est.brasa.n||'Um nome curto',max:12,envia:g,pri:['É esse',envia],sec:est.brasa.n?['Fica sem nome',()=>{est.brasa.n='';guarda();minhaBrasa()}]:null,volta:minhaBrasa,...TELA(100)})}
 function historiaB(){const id=nova(),b=est.brasa,tem=typeof HIST!=='undefined';cara('feliz');olha(0,-.3);cena(id,{titulo:'A história dela',t:58,dito:`Capítulo ${b.cap+1}. ${CAPS[b.cap].d}`,precisa:true,volta:minhaBrasa,linhas:CAPS.slice(0,b.cap+1).map((x,i)=>[`${i+1}. ${x.n}`,'',()=>capitulo(i,historiaB)]).reverse(),pri:['Tá bom assim',minhaBrasa],sec:tem?['Rever o começo',()=>HIST.conta(historiaB,'ver')]:null,...TELA(84)})}
@@ -430,13 +432,14 @@ const TRAVAS={
   cheia:{n:'As abas nunca fecham',a:'Cabeça cheia demais',m:['despejo','bolso'],diz:'Contei catorze. Uma tá tocando música.',vai(){cara('espiral');olha(0,0);mola({rot:.3},60,5)}},
   cama:{n:'Grudo no celular',a:'Não largo o celular',m:['resgate','passo'],diz:'Só mais um vídeo. Isso foi ontem.',vai(){cara('dorme');olha(0,.7);mola({sq:.42},70,13)}},
   esquecer:{n:'Esqueci o que era',a:'Guarda isso pra mim',m:['bolso','despejo'],diz:'Eu ia te dizer uma coisa.',vai(){cara('leve','reta');olha(.3,-.8);mola({rot:.22},80,12)}},
+  lua:{n:'Vou pro mundo da lua',a:'Fui pro mundo da lua',m:['fio','bolso'],diz:'Oi? Desculpa, eu tava em Saturno.',vai(){cara('leve');olha(0,-1);mola({rot:-.16,sq:-.1},60,8)}},
   evitar:{n:'Deixei no vácuo',a:'Tô fugindo de uma coisa',m:['espiar','passo'],diz:'“Já te respondo.” Foi em março.',vai(){cara('leve');olha(-1.35,.2)}},
   parar:{n:'Engatei, não paro',a:'Não consigo parar',m:['pouso','medida'],diz:'Só mais uma. Eu disse às duas da manhã.',vai(){cara('aperta');olha(0,0);mola({trem:1,sq:-.12},200,14)}},
   tempo:{n:'Travo esperando a hora',a:'Travei esperando a hora',m:['medida','pouso'],diz:'O dentista é às 15h. São 7h. Já era o dia.',vai(){cara('reta');olha(.8,-.5);mola({sq:-.08},80,13)}},
   culpa:{n:'Errei cedo, larguei o dia',a:'Estraguei meu dia',m:['reacende','passo'],diz:'Queimou o arroz, demitiu a cozinha.',vai(){cara('triste');olha(0,.5);tw('br',.75,600,meio)}},
   chato:{n:'Morro no repetitivo',a:'Que tarefa chata',m:['delega','graca'],diz:'Senha com caractere especial. Morri.',vai(){cara('reta','dorme');olha(-.4,.4);mola({sq:.16},80,13)}}};
-const TRATO={saida:'Te chamo e vou contigo até a porta.',impulso:'Testo se é brasa ou fogo de palha.',passo:'Te dou um passo ridículo de pequeno.',medida:'Meço em música e banho. A hora eu vigio.',bolso:'Guardo no bolso e te devolvo.',pouso:'Te ajudo a pousar sem perder o fio.',espiar:'A gente só espia, eu junto.',despejo:'Tu despeja tudo, eu devolvo uma.',resgate:'Faço um escândalo até tu levantar.',reacende:'Tu esfrega a brasa e o dia volta.',delega:'O banal sai da tua mão.',graca:'Repetido vira jogo.',junto:'Tu faz. Eu fico do lado.'};
-const PISTAS=[['chato',/chat[oa]|t[eé]di|repet|banal|rotin|burocra|planilha/],['saida',/sair de casa|n[aã]o saio|da porta/],['gasto',/gast|compr|dinheiro|cart[aã]o|uber|ifood|delivery/],['cama',/celular|cama|sof[aá]|tela|rol(o|ar)|levant/],['cheia',/abas?|cabe[cç]a|mente|pens|ansi|barulho/],['evitar',/vergonha|respond|mensag|boleto|conta|sumi|evit|lig(ar|a[cç])/],['esquecer',/esque|lembr|mem[oó]ria|perd[io] (a|o) (chave|fio)/],['parar',/hiperfoco|n[aã]o paro|parar|jog(o|ar)|vir(o|ar) a noite/],['tempo',/hora|atras|tempo|prazo|esper/],['culpa',/culpa|pregui|errei|erro|fracass|burr/]];
+const TRATO={saida:'Te chamo e vou contigo até a porta.',impulso:'Testo se é brasa ou fogo de palha.',passo:'Te dou um passo ridículo de pequeno.',medida:'Meço em música e banho. A hora eu vigio.',bolso:'Guardo no bolso e te devolvo.',pouso:'Te ajudo a pousar sem perder o fio.',espiar:'A gente só espia, eu junto.',despejo:'Tu despeja tudo, eu devolvo uma.',resgate:'Faço um escândalo até tu levantar.',reacende:'Tu esfrega a brasa e o dia volta.',delega:'O banal sai da tua mão.',graca:'Repetido vira jogo.',junto:'Tu faz. Eu fico do lado.',fio:'Tu viaja. Eu seguro o fio.'};
+const PISTAS=[['chato',/chat[oa]|t[eé]di|repet|banal|rotin|burocra|planilha/],['saida',/sair de casa|n[aã]o saio|da porta/],['gasto',/gast|compr|dinheiro|cart[aã]o|uber|ifood|delivery/],['cama',/celular|cama|sof[aá]|tela|rol(o|ar)|levant/],['lua',/mundo da lua|avoad|distra|desatent|viaj|desligad|reuni|\baula/],['cheia',/abas?|cabe[cç]a|mente|pens|ansi|barulho/],['evitar',/vergonha|respond|mensag|boleto|conta|sumi|evit|lig(ar|a[cç])/],['esquecer',/esque|lembr|mem[oó]ria|perd[io] (a|o) (chave|fio)/],['parar',/hiperfoco|n[aã]o paro|parar|jog(o|ar)|vir(o|ar) a noite/],['tempo',/hora|atras|tempo|prazo|esper/],['culpa',/culpa|pregui|errei|erro|fracass|burr/]];
 const ZERO=()=>({esc:[],tom:'debochada',troca:{},minha:'',base:'comecar',pronto:false,rotas:[],feitos:{},cap:0,visto:[],livro:[],saidas:[],parado:[],ideias:[],mins:{},tempos:{},uso:[],coisas:[],marcas:[],pontos:[],calou:{},semana:0,cansado:false,hist:false,cedo:5,meta:null,escuta:null,ponto:null,vigia:false,hoje:null,frase:'curta',hora:'numero',voz:false,fala:'sim',insiste:'sim',relogio:null,passo:null,em:0,sinc:0,eu:{r:{},p:[],perfil:'',fim:false,mao:false},comb:[],teste:null,diario:{},se:[],baixo:false,sono:'',dor:'',brasa:null,rola:[],dormir:0,noitinha:null,trocas:{},esquece:null,esqH:null,foi:{},pausa:null,pulei:{},fiquei:{},usei:[]});let est=ZERO(),foco=null;const CH='faisca-v4';
 /* saida é sempre a que está em jogo agora; dias, alarmes e folga moram dentro dela */
 function viva(e){const c=(k,z)=>Object.defineProperty(e,k,{configurable:true,enumerable:false,get:()=>{const r=rota();return r?r[k]:z},set:v=>{const r=rota();if(r)r[k]=v}});c('dias',[1,2,3,4,5]);c('alarmes',{});c('antes',0);c('antesDia',{});Object.defineProperty(e,'saida',{configurable:true,enumerable:false,get:()=>rota()});return e}
@@ -498,7 +501,7 @@ async function cena(id,o){
   ficaB=!!o.brasa;mostra();ficaB=false;await espera(parado()?90:140,id);atual=o.nome||'metodo';const mn=o.menu&&!real;$('area').classList.toggle('commenu',!!mn);if(mn)marcaMenu(o.menu);$('topo').style.right=o.larg?366-o.larg+'px':'';titulo(o.titulo||'',o.t,o.larg);const di=o.dito&&(o.precisa||est.frase!=='minima')?o.dito:'';$('dito').classList.remove('link');$('dito').hidden=!di;$('dito').textContent=di.replace(/R\$ /g,'R$\u00a0');
   voltaF=o.volta||(primeira?casa:raiz)||casa;primeira=false;
   $('campo').hidden=!o.campo;if(o.campo){$('txt').inputMode=o.numero?'decimal':'text';$('txt').maxLength=o.max||42;$('txt').value='';$('txt').placeholder=o.campo;$('txt').setAttribute('aria-label',o.titulo||o.campo);aoEnviar=o.envia}
-  $('tags').hidden=!o.tags;if(o.tags)$('tags').replaceChildren(...o.tags.map(([n,f,s])=>{const b=pil(n,f);if(s!==undefined)b.setAttribute('aria-pressed',s);return b}));else $('tags').replaceChildren();if(o.campo&&(o.digita||!o.pri&&!o.semBotao))digita();else $('txt').oninput=null;extras(o);
+  $('tags').hidden=!o.tags;$('tags').classList.toggle('junta',!!o.junta);if(o.tags)$('tags').replaceChildren(...o.tags.map(([n,f,s])=>{const b=pil(n,f);if(s!==undefined)b.setAttribute('aria-pressed',s);return b}));else $('tags').replaceChildren();if(o.campo&&(o.digita||!o.pri&&!o.semBotao))digita();else $('txt').oninput=null;extras(o);
   temL=!!o.linhas;temR=!!o.resp;if(temR)$('resp').replaceChildren(...o.resp.filter(Boolean).map(([n,f])=>pil(n,f,'')));botoes(o.pri,o.sec);if(temL)poeLinhas(o.linhas);if(o.predio)janela(o.predio);else if(o.folha!==undefined){const F=$('folha'),[a,b]=zona();F.textContent=o.folha;F.scrollTop=0;F.style.top=a+14+'px';F.style.maxHeight=Math.max(90,b-a-28)+'px';canto(o.corpo||{...LIMPA,luzR:1100})}else if(o.chao){const[a,b]=zona(),r=Math.min(P.r.t,(b-a-70)/2);mola({y:b-r-28,r},90,14);if(o.chao>1)mola({oy:b-86,ox:P.x.t+r+58},90,14)}else if(o.bola!==false)acomoda(o);
   mostra(...(o.titulo||o.dito||o.campo||o.tags?['topo']:[]),...(o.pri||o.sec?['acoes']:[]),...(temR?['resp']:[]),...(mn?['menu']:o.semVolta?[]:['volta']),...(temL?['linhas']:[]),...(o.folha!==undefined?['folha']:[]),...(o.mais||[]));if(o.nome==='hist')return;falaT(`${o.titulo||''}\n${di}`,di?di.split(' ').length:0);
 }
@@ -522,20 +525,20 @@ async function amanhece(id,r=110){S.acende();vibra([14,40,30]);cara('aperta');tw
 function anoitece(){S.apaga();cara('dorme');tw('br',1,1300,meio);tw('luzR',0,1000,saida);mola({...FORA,fogo:0,dome:0,onda:0,chao:0,trem:0,pulo:0,rot:0},80,15)}
 
 /* ---------- a chegada: a pessoa ganha uma brasa quase apagando e diz o que mais pega. a história começa por aí ---------- */
-const DOR={comecar:'Não consigo começar',saida:'Chego em cima da hora',cama:'Não largo o celular',parar:'Engato e não paro',culpa:'Errei cedo, larguei o dia',gasto:'Compro sem pensar'};
+const DOR={esquecer:'Esqueço tudo',lua:'Vivo na lua',comecar:'Não consigo começar',saida:'Chego em cima da hora',cama:'Não largo o celular',parar:'Engato e não paro',culpa:'Errei cedo, larguei o dia',gasto:'Compro sem pensar'};
 /* vB: o quanto ela mostra enquanto ainda não é a vida dela de verdade */
-let vB=null;const noMeio=(r=74)=>{const[a,b]=zona();brasaEm(195,(a+b)/2+2,clamp((b-a)/2/1.92,15,r))};
+let vB=null;const noMeio=(r=74)=>{const[a,b]=zona();brasaEm(195,(a+b)/2+2,b-a<50?0:clamp((b-a)/2/1.92,15,r))};
 async function recebe(dep){
   const id=nova();raiz=null;bolhas=[];palavras=[];nasceB();const tem=est.pronto&&est.esc.length;vB=est.brasa.tot?null:.12;capV=null;mostra();ja({...DE,...FORA,x:-160,y:H*.5,r:60,br:1,luzR:0,bR:0});cara('feliz');olha(.6,.1);await espera(parado()?0:260,id);
   await cena(id,{nome:'recebe',titulo:'Essa brasa é tua.',t:64,dito:'Chegou quase apagando.',precisa:true,semVolta:true,pri:['Fico com ela',()=>qualDor(dep)],sec:tem?['Agora não',()=>{vB=null;est.dor=est.esc[0]==='minha'?est.base:est.esc[0];guarda();dep()}]:null,bola:false});
   const[a,b]=zona(),y=(a+b)/2;ja({bx:195,by:a-60,bR:14});noMeio(92);await espera(parado()?0:420,id);cutucaB('dorme',9);S.baque();vibra(18);const g=B;B={...B,x:195,y,r:60};solta(8,.7);B=g
 }
 async function qualDor(dep){
-  const id=nova();S.toque();vibra(12);cutucaB('leve',7);await cena(id,{nome:'recebe',titulo:'O que mais te pega?',t:62,dito:'Escolhe a pior.',precisa:true,brasa:true,volta:()=>recebe(dep),tags:Object.keys(DOR).map(k=>[DOR[k],()=>{const era=est.esc;est.dor=k;est.esc=[k,...era.filter(x=>x!==k)];if(!est.eu.p.includes('trava'))est.eu.p.push('trava');guarda();acendeDor(k);maisDor(dep,k,era.filter(x=>x!==k&&DOR[x]))}]),bola:false});noMeio()
+  const id=nova();S.toque();vibra(12);cutucaB('leve',7);await cena(id,{nome:'recebe',titulo:'O que mais te pega?',junta:true,t:62,dito:'Escolhe a pior.',precisa:true,brasa:true,volta:()=>recebe(dep),tags:Object.keys(DOR).map(k=>[DOR[k],()=>{const era=est.esc;est.dor=k;est.esc=[k,...era.filter(x=>x!==k)];if(!est.eu.p.includes('trava'))est.eu.p.push('trava');guarda();acendeDor(k);maisDor(dep,k,era.filter(x=>x!==k&&DOR[x]))}]),bola:false});noMeio()
 }
 function acendeDor(){S.engole();vibra([12,30,16]);cutucaB('xis',12);vB=Math.min(.5,(vB??vidaB())+.1);const g=B;B={...B,x:P.bx.v,y:P.by.v,r:P.bR.v};solta(14,1);B=g;S.acende()}
 async function maisDor(dep,k,ja_){
-  const id=nova(),b=()=>botoes([est.esc.length>1?'São essas':'Só essa',()=>vaiHistoria(dep)]);cara('feliz');await cena(id,{nome:'recebe',titulo:'Tem mais?',t:72,dito:'Cada mistura queima de um jeito.',precisa:true,brasa:true,volta:()=>qualDor(dep),tags:Object.keys(DOR).filter(x=>x!==k).map(x=>[DOR[x],(_,e)=>{const L=est.esc;if(L.includes(x))est.esc=L.filter(y=>y!==x);else if(L.length<3||ja_.length&&L.length<5){est.esc=[...L,x];acendeDor(x)}else{naoDa();return dizer('Três já é muita aba. Tira uma.')}e.setAttribute('aria-pressed',est.esc.includes(x));guarda();b()},est.esc.includes(x)]),pri:[est.esc.length>1?'São essas':'Só essa',()=>vaiHistoria(dep)],bola:false});noMeio()
+  const id=nova(),b=()=>botoes([est.esc.length>1?'São essas':'Só essa',()=>vaiHistoria(dep)]);cara('feliz');await cena(id,{nome:'recebe',titulo:'Tem mais?',junta:true,t:72,dito:'Cada mistura queima de um jeito.',precisa:true,brasa:true,volta:()=>qualDor(dep),tags:Object.keys(DOR).filter(x=>x!==k).map(x=>[DOR[x],(_,e)=>{const L=est.esc;if(L.includes(x))est.esc=L.filter(y=>y!==x);else if(L.length<3||ja_.length&&L.length<5){est.esc=[...L,x];acendeDor(x)}else{naoDa();return dizer('Três já é muita aba. Tira uma.')}e.setAttribute('aria-pressed',est.esc.includes(x));guarda();b()},est.esc.includes(x)]),pri:[est.esc.length>1?'São essas':'Só essa',()=>vaiHistoria(dep)],bola:false});noMeio()
 }
 function vaiHistoria(dep){S.toque();vibra(14);vB=null;guarda();typeof HIST!=='undefined'?HIST.conta(dep,'dor'):dep()}
 /* quem já usava responde só o que é novo, uma vez */
@@ -562,14 +565,14 @@ async function descanso(){const id=nova();palavras=[];mostra();anoitece();mola({
   await cena(id,{nome:'descanso',titulo:'Tudo bem.',dito:'A brasa fica acesa. Um dia ruim não é o fim de tudo.',pri:['Me acende de novo',acender],semVolta:true,bola:false})}
 
 /* ---------- escolha ---------- */
-const ORDEM=['saida','gasto','comecar','chato','cheia','cama','esquecer','evitar','parar','tempo','culpa','minha'];
+const ORDEM=['saida','gasto','comecar','chato','cheia','cama','esquecer','lua','evitar','parar','tempo','culpa','minha'];
 let segueDe=null,contaQ='';
 async function escolher(dep,cq=''){
   segueDe=typeof dep==='function'?dep:null;contaQ=cq;const id=nova();raiz=null;voltaF=segueDe?()=>pergunta(Math.max(0,PERG.findIndex(p=>p.k==='trava')-1)):eu;temL=false;palavras=[];cara('dorme');olha(0,0);mostra();ritmo=4.2;await espera(140,id);
   titulo('Onde tu trava?',50);$('dito').hidden=false;$('dito').textContent=(cq?cq+' ':'')+'Até três.';$('campo').hidden=$('tags').hidden=true;
   botoes(est.esc.length?['São essas',combinar]:['Pula essa',combinar]);
-  const[a,b]=zonaB(),f=clamp(Math.sqrt((b-a)*W/238000),.68,1.02);mola({...LIMPA,x:195,y:(a+b)/2,r:58*f,luzR:1100},90,14);
-  bolhas=ORDEM.map((i,k)=>{const el=pil(i==='minha'?(est.minha||'É outra coisa'):TRAVAS[i].n,()=>toca(o),'bolha n'),r=[63,61,59,61,57,55,55,60,56,60,62,50][k]*f,an=k/12*TAU-1.9,o={id:i,el,r,x:195+Math.cos(an)*130,y:(a+b)/2+Math.sin(an)*(b-a)*.4,e:1,sel:est.esc.includes(i)};el.style.cssText=`width:${r*2}px;height:${r*2}px;font-size:${Math.max(15,r*.315)}px;padding:0 ${r*.11}px`;el.setAttribute('aria-pressed',o.sel);return o});
+  const[a,b]=zonaB(),f=clamp(Math.sqrt((b-a)*W/254000),.68,1.02);mola({...LIMPA,x:195,y:(a+b)/2,r:58*f,luzR:1100},90,14);
+  bolhas=ORDEM.map((i,k)=>{const el=pil(i==='minha'?(est.minha||'É outra coisa'):TRAVAS[i].n,()=>toca(o),'bolha n'),r=[63,61,59,61,57,55,55,59,60,56,60,62,50][k]*f,an=k/13*TAU-1.9,o={id:i,el,r,x:195+Math.cos(an)*130,y:(a+b)/2+Math.sin(an)*(b-a)*.4,e:1,sel:est.esc.includes(i)};el.style.cssText=`width:${r*2}px;height:${r*2}px;font-size:${Math.max(15,r*.315)}px;padding:0 ${r*.11}px`;el.setAttribute('aria-pressed',o.sel);return o});
   $('bolhas').replaceChildren(...bolhas.map(o=>o.el));for(let i=0;i<160;i++)fisica(.016,3);atual='escolha';temR=false;mostra('topo','bolhas','acoes','volta');
 }
 let calma=0;
@@ -612,7 +615,7 @@ const PERG=[
 {k:'ia',c:'Minha IA',t:'Qual IA tu usa?',o:[['claude','Claude','Então já tô em casa.',{ia:2}],['gpt','ChatGPT','Te dou o pedido pronto.',{ia:2}],['gemini','Gemini','Te dou o pedido pronto.',{ia:2}],['agente','Tenho meus agentes','Eu passo serviço pra eles.',{ia:3}],['nada','Nenhuma','A gente se vira.']]},
 {k:'tom',c:'Teu jeito',t:'E eu, falo como?',o:[['debochada','“Bora, que o sol não espera.”',''],['mansa','“Sem pressa. Eu fico aqui.”',''],['muda','“…”','']],faz(v){if(v)est.tom=v}}
 ];
-const TR={saida:{s:{noite:3,folga:2},x:{des:1}},gasto:{s:{espera:3},x:{imp:2}},comecar:{s:{passo:3,seentao:1},x:{des:1}},chato:{s:{ia:3,graca:2},x:{ted:2}},cheia:{s:{guardar:3},x:{imp:1,ted:1}},cama:{s:{longe:3,luz:1},x:{des:1}},esquecer:{s:{guardar:3},x:{des:2}},evitar:{s:{passo:2,junto:1},x:{des:1}},parar:{s:{pouso:3},x:{imp:1,ted:1}},tempo:{s:{folga:2,seentao:1},x:{des:1}},culpa:{s:{passo:1,junto:1},x:{imp:1}}};
+const TR={saida:{s:{noite:3,folga:2},x:{des:1}},gasto:{s:{espera:3},x:{imp:2}},comecar:{s:{passo:3,seentao:1},x:{des:1}},chato:{s:{ia:3,graca:2},x:{ted:2}},cheia:{s:{guardar:3},x:{imp:1,ted:1}},cama:{s:{longe:3,luz:1},x:{des:1}},esquecer:{s:{guardar:3},x:{des:2}},lua:{s:{guardar:2,junto:2},x:{des:2}},evitar:{s:{passo:2,junto:1},x:{des:1}},parar:{s:{pouso:3},x:{imp:1,ted:1}},tempo:{s:{folga:2,seentao:1},x:{des:1}},culpa:{s:{passo:1,junto:1},x:{imp:1}}};
 const horasTx=v=>`${v|0} h${v%1?' 30':''}`,sonoH=()=>{const a=est.eu.r.idade;return est.dormir||(a&&a<18?9:8)},fila=()=>PERG.filter(p=>!p.se||p.se(est.eu.r)),proxP=()=>{const i=fila().findIndex(p=>!est.eu.p.includes(p.k));return i<0?0:i};
 /* so: veio de Eu mudar uma resposta só */
 function pergunta(i=0,dica='',so=null){
@@ -785,11 +788,12 @@ async function corta(v){
 }
 let regraN=Math.random()*7|0;
 function regra(v){const id=nova(),[a,b]=REGRAS[regraN++%REGRAS.length],du=est.eu.r.comeca==='duvida';cara('feliz','aperta');olha(.2,-.3);S.toque();P.sq.d-=4;cena(id,{titulo:du?'Duvido: '+a[0].toLowerCase()+a.slice(1):a,t:62,dito:`${v}. ${b}`,precisa:true,pri:[du?'Duvida, é?':'Topo',()=>{usaM('graca',v);fica(v,a)}],sec:['Outra regra',()=>regra(v)],volta:()=>oQueFaco(v),r:112,corpo:{...LIMPA,luzR:1100}})}
-const usaM=(m,k)=>{if(real)return;aquece(.06);est.uso.push({k,i:'chato',m,ok:true,d:hoje(),h:new Date().getHours()});if(est.uso.length>300)est.uso.shift();guarda()};
+const usaM=(m,k)=>{if(real)return;aquece(.06);est.uso.push({k,i:trava==='lua'?'lua':'chato',m,ok:true,d:hoje(),h:new Date().getHours()});if(est.uso.length>300)est.uso.shift();guarda()};
 /* companhia: ela não cobra, só fica. e chama de volta quem se perdeu */
-function fica(v,rg='',s=0){
-  const id=nova();palavras=[];cara('dorme');olha(0,.1);ritmo=5;const cp={...LIMPA,luzR:1100};
-  cena(id,{titulo:rg||'Vai. Eu tô aqui.',t:66,dito:`${v}.`,precisa:true,pri:['Acabei',()=>{if(!rg)usaM('junto',v);registra(v);ritmo=4.2;fecha('Acabou mesmo.',d('E olha que era chata.','Descansa um pouco.','Feito.'))}],sec:['Me perdi',()=>{const s1=rodando?rodando.s:s,k=nova();cara('leve','reta');S.toque();cena(k,{titulo:'Tu tava aqui.',t:70,dito:`${v}. Acontece.`,precisa:true,pri:['Voltei',()=>fica(v,rg,s1)],sec:['Chega por hoje',()=>{usaM('junto',v);fecha()}],...TELA(118)})}],volta:()=>oQueFaco(v),r:120,corpo:cp}).then(()=>{const r=P.r.t;conta(demo?40:1500,q=>{P.r.t=lerp(r,r*.6,q);P.br.t=passa(.6,1,q)},()=>{const k=nova();S.toque();vibra([20,60,20]);cara('feliz');cena(k,{titulo:demo?'Deu um tempo.':'Deu 25 minutos.',t:62,dito:'Levanta, estica, volta se quiser.',precisa:true,pri:['Acabei',()=>{usaM('junto',v);registra(v);fecha()}],sec:['Mais um pouco',()=>fica(v,rg)],...TELA(110)})},s)})
+function veioIdeia(v,rg,s){const id=nova();cara('feliz','leve');olha(.2,-.6);S.toque();const volta_=t=>{$('txt').blur();fica(v,rg,s,t)};cena(id,{titulo:'Me dá ela.',t:68,dito:'Escreve e volta.',precisa:true,campo:'Polvo tem três corações',max:200,envia:x=>{guardaIdeia(x,'solta');S.engole();vibra(12);volta_('Guardei. Volta.')},pri:['Guarda pra mim',envia],sec:['Passou, voltei',()=>volta_('')],volta:()=>volta_(''),r:104,corpo:LIMPA})}
+function fica(v,rg='',s=0,tt=''){
+  const lua_=trava==='lua',id=nova();palavras=[];cara('dorme');olha(0,.1);ritmo=5;const cp={...LIMPA,luzR:1100};
+  cena(id,{titulo:tt||rg||(lua_?'Tô com o fio.':'Vai. Eu tô aqui.'),t:66,dito:`${v}.`,precisa:true,links:lua_?[['Veio uma ideia',()=>veioIdeia(v,rg,rodando?rodando.s:s)]]:null,pri:['Acabei',()=>{if(!rg)usaM(lua_?'fio':'junto',v);registra(v);ritmo=4.2;lua_?fecha('Acabou.',d('E tu tava lá. Quase sempre.','Tu ficou até o fim.','Feito.')):fecha('Acabou mesmo.',d('E olha que era chata.','Descansa um pouco.','Feito.'))}],sec:['Me perdi',()=>{const s1=rodando?rodando.s:s,k=nova();cara('leve','reta');S.toque();cena(k,{titulo:'Tu tava aqui.',t:70,dito:`${v}. Acontece.`,precisa:true,pri:['Voltei',()=>fica(v,rg,s1)],sec:['Chega por hoje',()=>{usaM('junto',v);fecha()}],...TELA(118)})}],volta:()=>lua_?inicia('lua','fio'):oQueFaco(v),r:120,corpo:cp}).then(()=>{const r=P.r.t;conta(demo?40:1500,q=>{P.r.t=lerp(r,r*.6,q);P.br.t=passa(.6,1,q)},()=>{const k=nova();S.toque();vibra([20,60,20]);cara('feliz');cena(k,{titulo:demo?'Deu um tempo.':'Deu 25 minutos.',t:62,dito:'Levanta, estica, volta se quiser.',precisa:true,pri:['Acabei',()=>{usaM('junto',v);registra(v);fecha()}],sec:['Mais um pouco',()=>fica(v,rg)],...TELA(110)})},s)})
 }
 
 /* ---------- a semana: em palavra, e o que dá pra mudar nela ---------- */
@@ -879,7 +883,7 @@ async function casa(){
 function entra(i,x=casaP.x,y=casaP.y+casaP.r*.8){ondular(x,y);S.toque();vibra(14);P.sq.d+=2.5;cara('feliz');inicia(i)}
 /* tudo que ela sabe fazer, mesmo o que a pessoa não escolheu */
 function tudo(pg=0){const id=nova(),fora=est.esc.length?est.esc:['comecar'],T_=[['Hoje tá diferente',diferente],['Deixei uma coisa rolando',deixei],['Escolhe uma pra mim',()=>escolhePraMim()],...Object.keys(TRAVAS).filter(i=>!fora.includes(i)).map(i=>[TRAVAS[i].a,()=>{S.toque();inicia(i)}]),['Será que eu fiz?',()=>feito(()=>tudo(pg))]],n=T_.length>8?6:8;S.toque();raiz=null;cara('leve');olha(0,-.4);cena(id,{titulo:'Do que tu precisa?',t:54,volta:pg?()=>tudo(0):casa,tags:T_.slice(pg*n,pg*n+n),sec:T_.length>pg*n+n?['Ver mais',()=>tudo(pg+1)]:null,r:96,corpo:{...LIMPA,luzR:1100}})}
-function ajustes(){const id=nova();raiz=null;palavras=[];bolhas=[];cara('leve');olha(0,-.4);cena(id,{titulo:'Ajustes',t:72,volta:eu,tags:[['Como eu falo',comoFalo],...(podeAviso()?[['Avisos na tela',avisos]]:[]),...(NAT||!est.rotas.length?[]:APPLE?!faltaLigar()?APP?[]:[['Fica de olho em mais',vigiar]]:[['Ligar no iPhone',()=>iphone()]]:[['Ligar no celular',noCelular]]),...(NAT?[]:[['Ver um dia de exemplo',verTocar]]),['Ver a história',()=>HIST.conta(depoisDela)],...(APPLE&&!APP?[['Pôr na tela de início',instala]]:[]),['Meus dados',meusDados]],r:112,corpo:{...LIMPA,luzR:1100}})}
+function ajustes(){const id=nova();raiz=null;palavras=[];bolhas=[];cara('leve');olha(0,-.4);cena(id,{titulo:'Ajustes',t:72,volta:eu,tags:[['Como eu falo',comoFalo],...(podeAviso()?[['Avisos na tela',avisos]]:[]),...(NAT||!est.rotas.length?[]:APPLE?!faltaLigar()?APP?[]:[['Fica de olho em mais',vigiar]]:[['Ligar no iPhone',()=>iphone()]]:[['Ligar no celular',noCelular]]),...(NAT?[]:[['Ver um dia de exemplo',verTocar]]),['Ver as histórias',asHistorias],...(APPLE&&!APP?[['Pôr na tela de início',instala]]:[]),['Meus dados',meusDados]],r:112,corpo:{...LIMPA,luzR:1100}})}
 function meusDados(){const id=nova(),c=nuvem&&leu;cara('feliz');olha(0,-.3);cena(id,{titulo:c?'Salvo na tua conta.':'Salvo neste aparelho.',t:62,dito:c?'Só tu vê. Abre em qualquer aparelho teu.':APP?'Se apagar o ícone, some. Copia de vez em quando.':'Se limpar o navegador, some.',precisa:true,volta:ajustes,tags:[['Copiar minhas definições',copiaDefs],['Colar de outro lugar',()=>colaDefs(meusDados)]],pri:['Tá bom assim',ajustes],sec:['Apagar tudo',apagar],r:112,corpo:{...LIMPA,luzR:1100}})}
 /* levar tudo de um lugar pro outro: copia aqui, cola lá. o relógio não vai junto, cada lugar liga o seu */
 const SELO='FAISCA1.',paraTexto=()=>SELO+btoa(Array.from(new TextEncoder().encode(JSON.stringify({...(real||est),relogio:null,passo:null,rola:[],em:0,sinc:0})),x=>String.fromCharCode(x)).join(''));
@@ -1596,6 +1600,7 @@ window.faiscaAviso=(app,texto)=>{sim=false;sinal({app,texto})};window.faiscaLeu=
 window.faiscaFila=j=>{try{for(const x of JSON.parse(j)){const r=leAviso(x.app,x.texto);if(r&&r.tipo==='gasto'&&r.v)lanca(r.que,r.v,x.app)}}catch(e){}};
 Object.assign(METODO,{
   delega(){qualChata(oQueFaco)},graca(){qualChata(oQueFaco)},junto(){qualChata(fica)},
+  fio(){const id=nova();cara('leve');olha(0,-.4);const g=v=>{$('txt').blur();S.engole();fica(v[0].toUpperCase()+v.slice(1))};cena(id,{titulo:'Onde tu precisa ficar?',t:58,dito:'Se a cabeça for, eu te conto onde tu tava.',precisa:true,campo:'Escreve ou toca',max:60,envia:g,tags:['Reunião','Aula','Conversa','Leitura','Trabalho'].map(k=>[k,()=>g(k)]),r:104,corpo:LIMPA})},
   saida(){saindo=!!(est.saida&&est.saida.casa);const id=nova();est.visto.length?cara('leve'):cara('triste');olha(.3,-.4);cena(id,{titulo:'Quando tu sai?',t:68,dito:est.visto.length?VONT():'Me leva? Eu nunca vi a rua.',precisa:true,tags:[['Agora',()=>{sim=false;relogio=agoraMin();arruma()}],[est.rotas.length>1?'Ver meu dia':est.saida&&!saindo?`Me chama ${h2(plano().porta)}`:'Me chama antes',est.rotas.length>1?meuDia:saindo?novaSaida:alarmes]],links:est.visto.length?[['O que eu já vi',laFora]]:null,r:120,corpo:{...LIMPA,luzR:1100}})},
   impulso(){const id=nova();cara('reta','leve');olha(0,-.5);sim=false;const vai=n=>{$('txt').blur();quanto(n)};cena(id,{titulo:'Quer comprar o quê?',t:60,dito:'Escreve ou toca.',precisa:true,campo:'Um tênis',envia:vai,tags:['Roupa','Comida','Eletrônico','Carro de app'].map(t=>[t,()=>t==='Carro de app'?pediuCarro(true):vai(t)]),r:108,corpo:{...LIMPA,luzR:1100}})}
 });
@@ -1814,7 +1819,7 @@ function sPassos(s){const t=s.t;casa_(s);if(s.alto>820)vidro(-300,-(s.alto-150),
   if(s.item){const k=g(s,'it');if(k>.01)em(lerp(330,x,g(s,'voa')),lerp(-215,-110,g(s,'voa'))+(parado()?0:10*Math.sin(t*2.4)),k*(1-.35*g(s,'voa')),0,()=>VEST[s.item](0,0,parado()?0:.06*Math.sin(t*2)))}
   estouro(x,-80,t-(s.tp||-9),190,'#FFFFFF')}
 
-function sFim(s){const t=s.t;parede('#FFD9A8','#EFA76B');c.fillStyle='#F7C48C';c.fillRect(CAM.x-1600,-22,3200,22);gente_({t,x:-130,y:44,r:s.rr,g:.95,olho:s.ob,fx:.2,roupa:!naPia(),sapato:!naPia(),alt:alto(s,'bx')});ela_({t,x:150,y:44,r:s.rr*.92,olho:s.oe,fx:-.2,fogo:.2,alt:alto(s,'ex')})}
+function sFim(s){const t=s.t;parede('#FFD9A8','#EFA76B');c.fillStyle='#F7C48C';c.fillRect(CAM.x-1600,-22,3200,22);gente_({t,x:-130,y:44,r:s.rr,g:.95,olho:s.ob,fx:.2,roupa:qh==='rua',sapato:qh==='rua',alt:alto(s,'bx')});ela_({t,x:150,y:44,r:s.rr*.92,olho:s.oe,fx:-.2,fogo:.2,alt:alto(s,'ex')})}
 
 /* ---------- a graça: tudo que a pessoa toca responde com corpo, som e palavra ---------- */
 let sac={t:-9,k:0},tremor={t:-9,k:0},EU=null,ELA=null,nCut=0,somH=null,proxN=0,passoN=0,musN='';
@@ -1857,7 +1862,9 @@ function cutuca(e){if(!viva()||!A||e.target.closest('button,input'))return;const
   else if(perto(ELA)){const v=s.oe.at(-1)[1];s.oe.push([s.t,'aperta'],[s.t+.55,v==='aperta'?'feliz':v]);X.boing(320,.1);if(!falando())fala('sentida');po(x,y,12,{cor:[FOGO,PESSEGO],v:620})}else X.toc()}
 
 /* ---------- a louça: a mesma tarde, duas vezes. pra quem trava no começo e escorrega pro celular ---------- */
-const naPia=()=>['comecar','cama','parar'].includes(est.dor);let piaLimpa=false;
+/* quatro histórias, uma por jeito de travar. qh é a que está no palco */
+const QUAL={comecar:'pia',cama:'pia',parar:'pia',evitar:'pia',esquecer:'arroz',lua:'lua',cheia:'lua',chato:'lua'};/* tela baixa com dois botões: a cena sobe pra ninguém ficar atrás deles */
+const sobe_=(v,s=A)=>anima(s.m.pe||(s.m.pe={v:s.pe}),Math.max(v,H*.235),360,meio);let qh='rua',lista_=false;const naPia=()=>qh==='pia';let piaLimpa=false;
 const LOUCA=[['prato',CREME],['tigela','#BFE6EA'],['prato',PESSEGO],['copo','#9BD8E4'],['prato','#FFFFFF'],['panela',VINHO],['prato','#BFE6EA'],['tigela',CREME],['copo',PESSEGO],['prato',CREME]],ALTA={prato:26,tigela:62,copo:84,panela:96};
 function louca(k,cor,x,y,o={}){em(x,y,o.s||1,o.rot||0,()=>{const h=ALTA[k];
   if(k==='prato'){caixa(-118,-h,236,h,13,cor);caixa(-52,-7,104,9,4,'rgba(18,21,28,.16)');if(!o.limpa){caixa(-70,-h-5,52,9,4,'#B5653A');caixa(18,-h-4,30,8,4,'#7BAF6A')}}
@@ -1926,6 +1933,142 @@ async function depoisPia(id){
 function seca(s){const p=s.pil.pop();if(!p)return;let y=-266;s.pil.forEach(q=>y-=ALTA[LOUCA[q.i%10][0]]);s.seco.push({i:p.i,t0:s.t,x:290,y});s.agua=s.t;X.prato(s.seco.length*2);sacode(.5)}
 const estour_=(s,x,y)=>{for(let i=0;i<1;i++)po(x,y,14,{cor:['#FFFFFF','#BFE6EA',OURO],v:700,e:3.2,g:900})};
 
+/* ---------- pensamento em balão: anda colado na cabeça. porta baixa estoura ---------- */
+const coracao=(x,y,r,cor)=>{bola(x-r*.5,y,r*.62,cor);bola(x+r*.5,y,r*.62,cor);poli([[x-r*1.02,y+r*.28],[x+r*1.02,y+r*.28],[x,y+r*1.25]],cor)};
+const ICONE={fone:()=>fone(0,-2,.62,.12),meia:()=>{bola(0,0,66,TEAL);meia(-16,0,.5,.12)},panela:()=>panela_(0,34,{s:.56}),
+  polvo(){c.strokeStyle='#D9527A';c.lineWidth=17;c.lineCap='round';for(let i=0;i<5;i++){const a=-40+i*20;c.beginPath();c.moveTo(a*.7,10);c.quadraticCurveTo(a*1.15,38,a*1.45+(i%2?9:-9),50);c.stroke()}bola(0,-14,42,'#D9527A');fecho(0,0,9,'dorme',7);for(const[x,y]of[[-20,-30],[0,-39],[20,-30]])coracao(x,y,7,CREME)},
+  violao:()=>em(0,4,.94,.55,()=>{caixa(-7,-80,14,74,4,MAD2);caixa(-12,-92,24,20,5,TINTA);bola(0,-4,25,'#D9803A');bola(0,30,34,'#D9803A');bola(0,12,11,TINTA);caixa(-15,42,30,6,3,TINTA)}),
+  pousada(){poli([[-62,-8],[0,-58],[62,-8]],VINHO);caixa(-46,-10,92,62,4,OURO);caixa(-12,16,24,36,4,MAD2);caixa(18,2,18,18,3,CREME);caixa(-36,2,18,18,3,CREME)}};
+function nuvem_(x,y,s,ic){if(s<.02)return;em(x,y,s,0,()=>{bola(-66,128,11,CREME);bola(-48,98,18,CREME);for(const[a,b,r]of[[0,0,82],[-58,12,50],[58,12,52],[-28,-42,48],[34,-42,50]])bola(a,b,r,CREME);ICONE[ic]()})}
+const balao_=(s,x,y,z=.8)=>{const n=s.nuv;if(!n)return;const u=g(s,'lv'),k=parado()?1:quica(s.t-n.t0,14,.5);nuvem_(u?lerp(x,g(s,'ex'),u):x,(u?lerp(y,-10,u)-260*u*(1-u):y)+(parado()?0:6*Math.sin(s.t*2.2)),k*z*(1-.75*u*u),n.ic)};
+const fumaca=(x,y,t,n,al,cor,op,r)=>{if(op<.02)return;const m=vivo(t);for(let i=0;i<n;i++){const u=((m/2.8+i/n)%1+1)%1;bola(x+ac(51,i)*r*(.5+u)+Math.sin(m*1.6+i*2)*24*u,y-u*al,r*(.45+1.1*u),`rgba(${cor},${op*Math.sin(Math.PI*u)})`)}};
+
+/* ---------- o arroz: a mesma noite, duas vezes. pra quem passa a porta e a ideia fica do outro lado ---------- */
+function panela_(x,y,o={}){em(x,y,o.s||1,0,()=>{const q=o.q||0,p=o.p||0;caixa(-146,-80,46,16,8,TINTA);caixa(100,-80,46,16,8,TINTA);
+  if(o.aberta){c.fillStyle=q>.5?'#0D0C12':'#FFFFFF';c.beginPath();c.ellipse(0,-94,86,34,0,Math.PI,0);c.fill();if(q<.5)for(let i=0;i<9;i++)em(ac(81,i)*62,-104-9*(ac(82,i)+1),1,ac(83,i)*2,()=>caixa(-6,-2,12,5,2,'#E6E1DA'))}
+  caixa(-104,-96,208,96,[10,10,30,30],rgb(mix([138,59,82],[34,31,40],q)));if(!o.aberta)em(0,-94-p,1,o.r||0,()=>{caixa(-112,-14,224,18,9,rgb(mix([110,44,64],[24,22,30],q)));bola(0,-22,12,OURO)})})}
+const FOGAO=341,meiaTopo=(x,y,r)=>meia(x-r*.1,y+r*.06,r/210,-.2);
+function sCozinha(s){const t=s.t,m=vivo(t),x=FOGAO,fum=g(s,'fum');casa_(s);if(s.alto>820)vidro(-270,-(s.alto-150),310,210,0);
+  caixa(-20,-236,600,240,0,TEAL2);caixa(10,-206,180,184,12,ESCURO);bola(168,-120,9,OURO);caixa(206,-232,270,232,10,'#2A2F3B');caixa(232,-154,218,116,14,s.fogo?'#6A2E1C':'#171A22');for(let i=0;i<4;i++)bola(242+i*66,-194,13,i===1&&s.fogo?FOGO:'#8F98A6');
+  caixa(-44,-266,640,34,10,CREME);if(!s.pegou)fone(74,-286,.46,Math.PI/2-.05);caixa(216,-280,250,15,6,TINTA);for(const d of[-86,86])caixa(x+d-6,-304,12,26,3,TINTA);
+  if(s.fogo)for(let i=-2;i<3;i++){const h=20+6*Math.sin(m*17+i*2);poli([[x+i*34-12,-280],[x+i*34,-280-h],[x+i*34+12,-280]],i%2?'#6FC3F2':FOGO)}
+  const f=s.fogo&&!parado()?g(s,'vap'):0;panela_(x,-302,{q:g(s,'q2'),aberta:s.aberta,p:f*7*Math.abs(Math.sin(t*13)),r:f*.035*Math.sin(t*17)});
+  fumaca(x,-420,t,6,260,'255,255,255',.5*g(s,'vap'),30);if(fum>.02){fumaca(x,-400,t,11,760,'44,40,54',.8*fum,86);caixa(CAM.x-1600,-4200,3200,5900,0,`rgba(58,52,70,${.36*fum})`)}
+  const bx=g(s,'bx');gente_({t,x:bx,y:70,r:118,alt:alto(s,'bx'),g:g(s,'g'),olho:s.ob,fx:g(s,'fx'),fy:g(s,'fy'),topo:s.sock&&meiaTopo});
+  if(s.ela)ela_({t,x:g(s,'ex'),y:84,r:78,alt:alto(s,'ex'),cresce:g(s,'ela'),olho:s.oe,fala:falando(),fx:.35,fogo:.12});balao_(s,bx+78,-318);
+  if(g(s,'pr')>.02)preco(30,-560,.8*g(s,'pr'),-.05+.05*Math.sin(t*3),'R$ '+Math.round(g(s,'val')))}
+
+/* a casa cortada: quatro cômodos, três portas. a verga da porta é baixa demais pra um pensamento */
+const COMODO=['#EDBE94','#9CCFC6','#CDB0D6','#BFE0E6'],PORTA_=i=>400+i*800;
+function sComodos(s){const t=s.t,m=vivo(t);COMODO.forEach((cor,i)=>caixa(i?i*800-400:-2400,-4200,i===3?2800:i?800:2800,4210,0,cor));c.fillStyle='#A8663F';c.fillRect(CAM.x-1600,0,3200,1700);c.fillStyle='rgba(18,21,28,.12)';c.fillRect(CAM.x-1600,-22,3200,22);
+  vidro(-90,-470,300,220,0);comoda(-330,0);
+  caixa(716,-560,190,140,8,MAD);caixa(730,-546,162,112,4,CREME);poli([[738,-440],[790,-510],[830,-466],[856,-492],[884,-440]],TEAL);sofa(840,.62);if(!s.meia)meia(1090,-34,.42,1.5);
+  em(1650,0,.7,0,()=>leito(0,()=>{}));
+  c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=5;c.beginPath();for(let y=-90;y>-900;y-=90){c.moveTo(2030,y);c.lineTo(3100,y)}for(let x=2120;x<3100;x+=90){c.moveTo(x,-26);c.lineTo(x,-900)}c.stroke();
+  c.lineCap='round';c.lineWidth=18;c.strokeStyle='#8F98A6';c.beginPath();c.moveTo(2590,-22);c.lineTo(2590,-520);c.arc(2536,-520,54,0,-Math.PI,true);c.stroke();caixa(2422,-526,120,22,11,'#8F98A6');caixa(2210,-16,440,22,8,'#8F98A6');
+  if(s.agua){c.save();c.globalAlpha=.8;for(let i=0;i<7;i++){const u=((m*2.4+ac(85,i))%1+1)%1;caixa(2432+i*15,-500+u*430,6,70,3,'#5DB8D6')}c.restore()}
+  for(let i=0;i<3;i++){const X_=PORTA_(i);caixa(X_-30,-4200,60,3942,0,'#FFF1DC');caixa(X_-30,-250,60,250,0,'rgba(18,21,28,.22)');poli([[X_+38,-256],[X_+138,-230],[X_+138,30],[X_+38,-2]],VINHO);poli([[X_+56,-226],[X_+120,-209],[X_+120,-128],[X_+56,-139]],'#6E2C40');poli([[X_+56,-114],[X_+120,-104],[X_+120,2],[X_+56,-17]],'#6E2C40');bola(X_+127,-114,8,OURO);caixa(X_-50,-272,100,24,6,MAD);for(const l of[-1,1])caixa(X_+l*38-8,-250,16,250,3,MAD)}
+  fumaca(CAM.x-430,30,t,12,640,'58,52,70',.62*g(s,'fum'),130);
+  const bx=g(s,'bx'),st=g(s,'senta');gente_({t,x:bx,y:lerp(64,-54,st),r:92,sem:st>.3,alt:alto(s,'bx'),g:g(s,'g'),olho:s.ob,fx:g(s,'fx'),topo:s.sock&&meiaTopo});
+  if(s.mao)fone(bx+100,-120,.62,.16);if(s.ela)ela_({t,x:g(s,'ex'),y:76,r:64,alt:alto(s,'ex'),olho:s.oe,fala:falando(),fx:.3,fogo:.12+.6*g(s,'fg')});balao_(s,bx+54,-246,.62)}
+/* o pensamento bate na verga e estoura */
+const puf=(s,i)=>{s.nuv=null;X.toc();nota(700,0,.09,.2,160,'sine');vibra(14);sacode(.7);pow('PUF',PORTA_(i),-330,{s:.9});po(PORTA_(i),-250,14,{cor:['#FFFFFF',CREME],f:'fumo',v:420,e:3.2,g:-60,r:22})};
+const acendeF=s=>{s.fogo=1;X.tic(3);ruido(.05,.5,.3,700,2200);vibra(14);sacode(.6);bate_(.3);po(FOGAO,-290,12,{cor:['#6FC3F2',FOGO,OURO],v:520,r:10});pow('TCHAC',300,-500,{cor:OURO,s:.8});vai('vap',1,1800)};
+const panelaQ=()=>new Promise(r=>alvo('panela',FOGAO,-350,300,230,()=>{tiraTudo();r()}));
+
+async function antesArroz(id){
+  /* 1: o fogo aceso e uma ideia rapidinha. o celular tá na bancada desde o começo */
+  const s=A;s.mus='antes';PL.on=true;anima(s.m.pe||(s.m.pe={v:s.pe}),Math.max(124,H*.235),500,meio);vai('g',.42,300);vai('fx',.7,400);olhoB('leve');await tela(id,{titulo:'Arroz no fogo.',t:66,dito:'Quinze minutos. Toca na panela.'});await panelaQ();acendeF(s);await espera(parado()?80:900,id);
+  leg('Só vou pegar o celular.','É rapidinho.',54);s.nuv={ic:'fone',t0:s.t};X.chia();olhoB('feliz');await pausa(2400,id);
+  /* 2: três portas, três pensamentos a menos */
+  entra(cria(sComodos,{cam:0,bx:-120,fx:.7,fum:0,g:.42},{z:1,pe:150,mus:'antes',nuv:{ic:'fone',t0:-9},ob:[[0,'feliz']]}));const u=A;hora(1142);await tela(id,{titulo:'Já volto.',t:80,dito:'Toca na porta.'});
+  await new Promise(r=>{let n=0;const L=[['Vim buscar o quê?',58,1146,'reta'],['Por que eu tô com uma meia?',50,1159,'aperta'],['Já que eu tô aqui, banho.',54,1188,'feliz']];
+    const passa_=()=>alvo('porta',PORTA_(n),-120,200,280,o=>{tiraAlvo(o);const i=n++,[tx,tm,h,ol]=L[i];X.voa();[0,300,600].forEach(e=>dps(e,()=>X.pisa()));vibra(12);salta('bx',800*n-(i===2?-60:90),940,3,40);vai('cam',800*n,940,meio);dps(430,()=>puf(u,i));dps(960,()=>{leg(tx,'',tm);olhoB(ol);hora(h,900);X.boing(210,.12);if(i===2){u.agua=1;ruido(0,1.6,.18,3000,3600);po(2480,-300,16,{f:'bolha',cor:'#9BD8E4',v:300,g:-300,r:17,d:1.4,em:.6,l:180})}});
+      if(i===0)dps(2700,()=>{u.meia=1;u.sock=1;u.nuv={ic:'meia',t0:u.t};leg('Olha, uma meia.','Vai pro quarto.',60);olhoB('leve');X.pano();passa_()});
+      if(i===1)dps(2900,()=>{u.nuv={ic:'meia',t0:u.t};leg('O cesto fica no banheiro.','',52);olhoB('leve');X.chia();passa_()});
+      if(i===2){tiraTudo();dps(2700,()=>{vai('fum',1,1400);X.nhac();pow('SNIF SNIF',2460,-430,{s:.7,cor:PESSEGO});olhoB('reta');leg('Que cheiro é esse?','',60);hora(1192);if(id===vez)r()})}});passa_()});
+  await pausa(2400,id);
+  /* 3: ah. o arroz */
+  entra(cria(sCozinha,{bx:-250,fx:.7,g:.16,q2:1,fum:1},{fogo:1,sock:1,pe:150,no:deNoite,mus:null,ob:[[0,'xis']]}),-1,320);const w=A;X.cof();sacode(1.2);bate_(.8);pow('COF COF',-190,-420,{s:.8});await bot(id,{titulo:'Ah. O arroz.',t:72,dito:'19:52. Era pra 19:15.'},'Desligar');
+  mostra();w.fogo=0;w.aberta=1;ruido(0,.9,.5,5200,1400);X.vidro();vibra([20,30,20]);pow('FSSS',300,-560,{cor:'#BFE6EA'});vai('fum',.5,1800);olhoB('triste');leg('Virou carvão.','',72);$('topo').classList.add('on');await pausa(1900,id);
+  dps(350,()=>{X.bipe(5);X.bipe(8);pow('OI',74,-400,{s:.6,cor:'#BFE6EA'})});olhoB('reta');await bot(id,{titulo:'E o celular?',t:66,dito:'Do lado do fogão. O tempo todo.'},'Pedir comida');mostra();
+  vai('pr',1,420,passou);[12,24,36,47].forEach((v,i)=>dps(i*300,()=>{w.m.val=w.m.val||{v:0};w.m.val.v=v;dinheiro(v,200);X.bipe(i*2);bate_(.35)}));await espera(parado()?300:1350,id);X.caixa();sacode(1);olhoB('xis');
+  await bot(id,{titulo:'R$ 47.',t:88,dito:'O arroz era R$ 3.'},'Fazer o quê')
+}
+
+/* o pensamento sai da cabeça e entra nela */
+async function guardaNela(id,s,x,y){await new Promise(r=>alvo('pensamento',x,y,230,230,()=>{tiraTudo();r()}));X.voa();vibra(12);vai('lv',1,560,meio);await espera(parado()?40:570,id);s.nuv=null;s.m.lv.v=0;S.engole();X.nhac(2);salta('ex',g(s,'ex'),420,1,60);sacode(.5);pow('NHAC',g(s,'ex'),-300,{s:.86})}
+async function depoisArroz(id){
+  /* 4: o mesmo fogo. ela fica com o pensamento */
+  entra(cria(sCozinha,{bx:-190,ex:-420,ela:0,fx:.6,g:.75},{ela:1,pe:150,no:deNoite,mus:'depois',ob:[[0,'leve']]}),-1,parado()?0:420);const s=A;Object.assign(PL.v.min,{v:1140,w:null});Object.assign(PL.v.rs,{v:0,w:null});vai('ela',1,460,passou);dps(300,()=>X.boing(300,.1));await espera(300,id);
+  await tela(id,{titulo:'Arroz no fogo.',t:66,dito:'Toca na panela.'});await panelaQ();acendeF(s);await espera(parado()?80:800,id);s.nuv={ic:'panela',t0:s.t};X.chia();sobe_(196);
+  if(await bot(id,{titulo:'Quanto tempo?',t:66,dito:'Eu fico de olho.'},'Quinze minutos','Sei lá')===2){olhoE('reta');sacode(.8);X.boing(150);fala('sei');await bot(id,{titulo:'Sei.',t:88,dito:'Arroz é quinze. Deixa comigo.'},'Fechado');olhoE('feliz')}
+  sobe_(150);await tela(id,{titulo:'Agora me dá isso.',t:60,dito:'Toca no pensamento.'});await guardaNela(id,s,g(s,'bx')+78,-318);olhoB('feliz');vai('g',.85,400);leg('Guardei.','Pode esquecer. Eu não.',82);await pausa(2200,id);
+  /* 5: a mesma porta. o pensamento estoura igual, só que ela lembra */
+  entra(cria(sComodos,{cam:0,bx:-60,ex:-270,fx:.6,g:.85},{z:1,pe:150,ela:1,mus:'depois',nuv:{ic:'fone',t0:-9},ob:[[0,'leve']]}));const u=A;hora(1142);await tela(id,{titulo:'A mesma porta.',t:62,dito:'Toca nela.'});
+  await new Promise(r=>alvo('porta',PORTA_(0),-120,200,280,()=>{tiraTudo();r()}));X.voa();[0,300,600].forEach(e=>dps(e,()=>X.pisa()));salta('bx',860,940,3,40);salta('ex',640,1040,4,40);vai('cam',800,940,meio);dps(430,()=>puf(u,0));await espera(parado()?100:1150,id);olhoB('reta');
+  await tela(id,{titulo:'Vim buscar o quê?',t:58,dito:'Pergunta pra ela.'});await new Promise(r=>alvo('Faísca',640,14,190,190,()=>{tiraTudo();r()}));X.boing(320,.14);salta('ex',640,420,1,80);u.nuv={ic:'fone',t0:u.t};S.toque();pow('PLIM',760,-440,{s:.7,cor:OURO});olhoB('feliz');leg('O celular.','Do lado do fogão.',72);hora(1144);await pausa(2300,id);
+  u.nuv=null;u.mao=1;salta('bx',850,520,1,120);vai('senta',1,520);dps(480,()=>{X.pano();sacode(.8)});olhoB('dorme');leg('Agora senta.','Ela vigia o arroz.',70);await espera(parado()?200:1100,id);hora(1155,1500);await espera(parado()?200:1600,id);
+  vai('fg',1,240);olhoE('xis');[0,260,520].forEach(e=>dps(e,()=>{X.tic(10);X.tic(14)}));vibra([30,40,30]);pow('EI',640,-250,{cor:OURO});olhoB('leve');await bot(id,{titulo:'O arroz.',t:88,dito:'Quinze minutos. Agora.'},'Tô indo');
+  /* 6: soltinho */
+  entra(cria(sCozinha,{bx:-190,ex:-420,ela:1,fx:.6,g:.9,vap:1},{fogo:1,ela:1,pegou:1,pe:150,no:deNoite,mus:'depois',ob:[[0,'leve']]}),-1);const w=A;await tela(id,{titulo:'Desliga.',t:84,dito:'Toca na panela.'});await panelaQ();w.fogo=0;w.aberta=1;X.chia();X.caixa();S.salva();vibra(16);sacode(.8);vai('vap',.7,300);vai('g',1,400);olhoB('feliz');estour_(w,FOGAO,-430);pow('PLIM',300,-560,{cor:OURO,s:.9});leg('Soltinho.','19:15. Na hora.',82);await pausa(2200,id);
+  await bot(id,{titulo:'Jantar em casa.',t:62,dito:'E a cabeça, livre.'},'Ver antes e depois')
+}
+
+/* ---------- a lua: a mesma reunião, duas vezes. pra quem fica na cadeira e vai embora ---------- */
+const LUGAR=-395,FIO=[-190,-20];
+function sReuniao(s){const t=s.t,m=vivo(t),voo=g(s,'voo'),x=LUGAR+(voo>20?16*Math.sin(m*1.3):0),y=-92-voo;parede('#A9D3DF','#6E9DB2');c.fillStyle='#8FC0CE';c.fillRect(CAM.x-1600,-26,3200,26);
+  em(215,-600,1+.05*Math.exp(-7*(t-(s.ts??-9))),0,()=>{caixa(-292,-166,584,330,16,TINTA);caixa(-276,-150,552,298,8,'#FFFFFF');letra(`${s.sl}/40`,62,TINTA,-250,-104,'left');for(let i=0;i<4;i++)caixa(-250,-36+i*42,[430,370,480,300][(i+s.sl)%4],16,8,'#C9CED6');caixa(-250,-42+42*(s.sl%4),148,28,8,FOGO)});
+  for(const[X_,cor,i]of[[40,'#D9A441',0],[290,'#7BAF6A',1]])colega(X_+g(s,'fora'),-184,86,cor,s.olham?i?'curta':'reta':i?'leve':'dorme',t,g(s,'fora')?1:s.olham?-1.1:.7,alto(s,'fora')+(s.olham?parado()?20:24*Math.max(0,quica(t-.7-i*.09,14,.4)):0));mesa(-70,450);for(const X_ of[160,400])note(X_);
+  colega(492+g(s,'fora'),88,118,'#5C86A6',s.brabo||'leve',t,s.olham?-1.1:-.4,alto(s,'fora')+(s.fala&&!parado()?8*Math.abs(Math.sin(t*9)):0));
+  caixa(LUGAR-122,-320,26,250,12,MAD2);for(const l of[-92,72])caixa(LUGAR+l,-80,20,150,5,MAD2);caixa(LUGAR-116,-96,230,26,12,MAD);
+  if(s.fio){const[a,b]=FIO,ex=g(s,'ex'),px=x,py=y-40;c.lineCap='round';c.lineWidth=10;c.strokeStyle=FOGO;c.beginPath();c.moveTo(ex,b);c.quadraticCurveTo(lerp(ex,px,.5)+(voo<60?0:60),lerp(b,py,.5)+(voo<60?90:20),px,py);c.stroke()}
+  gente_({t,x,y,r:112,sem:1,rot:voo>20?.07*Math.sin(m*1.1):0,g:g(s,'g'),olho:s.ob,fx:g(s,'fx'),fy:g(s,'fy')});
+  if(s.ela)ela_({t,x:g(s,'ex'),y:84,r:76,alt:alto(s,'ex'),cresce:g(s,'ela'),olho:s.oe,fala:falando(),fx:-.3,fogo:.12});balao_(s,x+76,y-330,.8)}
+
+function sLua(s){const t=s.t,m=vivo(t),q=c.createLinearGradient(0,-1400,0,0);q.addColorStop(0,'#120E24');q.addColorStop(1,'#3D2E6B');c.fillStyle=q;c.fillRect(CAM.x-1600,-4200,3200,5900);
+  for(let i=0;i<54;i++)bola(ac(71,i)*690,-60-(ac(72,i)+1)*640,2.4+(ac(73,i)+1)*2.4,`rgba(255,244,236,${.3+.3*(1+Math.sin(m*1.3+i*2))})`);
+  /* a Terra, bem longe */
+  em(TERRA[0],TERRA[1],1,-.3,()=>{luz(0,0,250,'120,200,255',.36);bola(0,0,92,'#3F9CC4');c.save();c.beginPath();c.arc(0,0,92,0,7);c.clip();for(const[a,b,r]of[[-40,-34,38],[-14,-10,26],[44,24,40],[20,54,24],[-60,52,22]])bola(a,b,r,'#7BAF6A');bola(46,-50,92,'rgba(255,255,255,.14)');c.restore()});
+  const q2=c.createLinearGradient(0,-10,0,360);q2.addColorStop(0,'#DAD6EA');q2.addColorStop(1,'#746B9E');c.fillStyle=q2;c.beginPath();c.ellipse(0,1212,2300,1230,0,0,7);c.fill();c.fillStyle='#B8B1D3';for(const[a,b,w,h]of[[-450,66,130,22],[90,150,190,32],[500,60,96,16],[-160,250,150,28],[-560,190,100,20],[430,240,130,24]]){c.beginPath();c.ellipse(a,b,w,h,0,0,7);c.fill()}
+  const bx=g(s,'bx'),al=alto(s,'bx');
+  (s.ids||[]).forEach((o,i)=>{const u=g(s,'i'+i);if(u>.99)return;nuvem_(lerp(o.x,bx,u),lerp(o.y+(parado()?0:12*Math.sin(m*1.5+i*2)),-180-al,u),.86*(1-.8*u)*(parado()?1:quica(t-.15-i*.12,12,.5)),o.ic)});
+  gente_({t,x:bx,y:34,r:106,alt:al,g:g(s,'g'),olho:s.ob,fx:g(s,'fx'),fy:-.15});if(s.ela)ela_({t,x:g(s,'ex'),y:40,r:92,alt:alto(s,'ex'),olho:s.oe,fala:falando(),fx:-.25,fogo:.2});balao_(s,bx+80,-300,.82)}
+const TERRA=[470,-690];
+const bla=(s,n)=>{s.sl++;s.ts=s.t;s.fala=1;dps(420,()=>s.fala=0);nota(150,0,.09,.16,120,'sawtooth');nota(130,.12,.1,.16,105,'sawtooth');pow(['BLÁ','BLÁ BLÁ','BLÁ'][n%3],470,-300,{s:.62})};
+const slideQ=(s,L)=>new Promise(r=>{let n=0;alvo('slide',215,-600,584,330,()=>{if(n>=L.length)return;const[tx,tm,vo,h,ol]=L[n++],fim_=n===L.length;bla(s,n);vibra(10);dps(240,()=>{vai('voo',vo,1000,passou);X.boing(190+n*70,.12);leg(tx,'',tm);olhoB(ol);vai('fy',-.35,400)});hora(h);if(fim_){tiraTudo();if(id_()===vez)r()}})});
+const id_=()=>idH;
+
+async function antesLua(id){
+  /* 1: uma palavra puxa a outra. a cadeira fica */
+  const s=A;s.mus='antes';PL.on=true;anima(s.m.pe||(s.m.pe={v:s.pe}),Math.max(124,H*.235),500,meio);vai('g',.42,300);vai('fx',.5,300);olhoB('reta');await tela(id,{titulo:'Slide 12 de 40.',t:62,dito:'Presta atenção. Toca nele.'});
+  await slideQ(s,[['Prazo.',92,110,901,'leve'],['Praia.',92,280,903,'dorme'],['Polvo tem três corações.',54,430,905,'feliz']]);dps(260,()=>{s.nuv={ic:'polvo',t0:s.t};X.chia()});dps(1900,()=>{vai('voo',2100,850,entraE);X.voa()});await pausa(2750,id);
+  /* 2: aqui é ótimo */
+  entra(cria(sLua,{bx:-40,g:.6,fx:.3},{z:.8,pe:150,no:()=>true,mus:'antes',ob:[[0,'feliz']],ids:[{ic:'violao',x:-390,y:-360,tx:'Eu podia tocar violão.',tm:56},{ic:'pousada',x:10,y:-500,tx:'E abrir uma pousada.',tm:58},{ic:'fone',x:360,y:-330,tx:'Respondi aquela mensagem?',tm:52}]}),1,620);const l=A;hora(908);X.voa();await tela(id,{titulo:'Aqui é ótimo.',t:68,dito:'Toca nas ideias.'});
+  await new Promise(r=>{let n=0;l.ids.forEach((o,i)=>alvo('ideia',o.x,o.y,210,210,b=>{tiraAlvo(b);const k=++n;X.boing(240+k*50,.13);vibra(12);salta('bx',clamp(o.x,-330,300),1250,1,230);vai('i'+i,1,560,meio);dps(560,()=>{S.engole();X.chia();po(g(l,'bx'),-330,12,{cor:['#DAD6EA','#FFFFFF'],v:320,g:120,e:3.2,r:10,d:1.2});leg(o.tx,'',o.tm);olhoB(['','feliz','dorme','xis'][k])});dps(1250,()=>{X.pisa();po(g(l,'bx'),30,9,{cor:'#DAD6EA',f:'fumo',v:260,g:-40,r:18})});hora([0,916,927,938][k],900);if(k===3){tiraTudo();dps(2500,()=>{if(id===vez)r()})}}))});
+  l.mus=null;olhoB('reta');vai('fx',.8,300);X.grilo();pow('…né?',TERRA[0]-90,TERRA[1]+210,{s:.72,d:2.2});leg('Tem alguém te chamando.','De bem longe.',54);hora(940);await pausa(2600,id);
+  /* 3: a queda */
+  entra(cria(sReuniao,{voo:1500,g:.3,fx:.5},{z:.88,pe:196,sl:31,olham:1,brabo:'reta',ob:[[0,'xis']]}),-1,300);const w=A;await espera(parado()?0:200,id);vai('voo',0,520,entraE);await espera(parado()?60:530,id);X.bam();X.tapa();bate_(1.6);sacode(1.6);vibra([30,30,60]);pow('PLOFT',-300,-430,{cor:OURO,s:1.05});po(LUGAR,-60,16,{cor:['#FFFFFF','#CFE4EA'],f:'fumo',v:520,g:-60,r:26,e:2.8});dps(700,()=>{X.risco();fala('todo')});
+  const r=await bot(id,{titulo:'E aí, o que tu acha?',t:54,dito:'15:40. Todo mundo olhando.'},'Concordo','Pode repetir?');mostra();olhoB('aperta');
+  if(r===1){w.brabo='feliz';X.caixa();leg('Ótimo.','Tu fica até as nove.',88)}else{X.grilo();leg('Pela terceira vez?','Tu fica até as nove.',58)}
+  $('topo').classList.add('on');sacode(.7);dps(700,()=>{hora(1260,1500);olhoB('triste');vai('g',.12,1500);vai('fy',.4,900);w.olham=0;salta('fora',1150,1500,5,34);[0,300,600,900].forEach(e=>dps(e,()=>X.pisa()))});dps(2300,()=>X.grilo());await pausa(4000,id)
+}
+
+async function depoisLua(id){
+  /* 4: viajar ela não proíbe. ela segura o fio */
+  entra(cria(sReuniao,{voo:0,ex:FIO[0],ela:0,g:.75,fx:.4},{z:.88,pe:150,sl:12,ela:1,mus:'depois',ob:[[0,'leve']]}),-1,parado()?0:420);const s=A;Object.assign(PL.v.min,{v:900,w:null});vai('ela',1,460,passou);dps(300,()=>X.boing(300,.1));await espera(300,id);
+  await bot(id,{titulo:'Viajar, tu vai.',t:64,dito:'Eu seguro o fio.'},'Segura firme');s.fio=1;X.pano();sacode(.6);olhoB('feliz');salta('ex',FIO[0],420,1,60);
+  await tela(id,{titulo:'Slide 12 de 40.',t:62,dito:'Toca nele.'});await slideQ(s,[['Prazo.',92,110,901,'leve'],['Praia.',92,300,902,'dorme']]);dps(1300,()=>{s.nuv={ic:'polvo',t0:s.t};vai('voo',360,700,passou);X.chia()});await espera(parado()?200:2300,id);olhoE('aperta');
+  /* 5: puxa. ela diz onde a pessoa tava */
+  await tela(id,{titulo:'Lá foi.',t:80,dito:'Puxa o fio.'});await new Promise(r=>alvo('fio',lerp(FIO[0],LUGAR,.5)+30,-210,190,260,()=>{tiraTudo();r()}));X.voa();X.boing(150,.2);vibra([12,30,12]);vai('voo',0,520,passou);vai('fy',0,300);dps(380,()=>{X.pisa();sacode(1.1);bate_(.5)});pow('VUP',LUGAR+10,-590,{cor:OURO});olhoB('leve');olhoE('feliz');hora(903);leg('Tu tava no “prazo”.','Acontece.',58);await pausa(2400,id);
+  await tela(id,{titulo:'E o polvo?',t:74,dito:'Me dá. Devolvo às seis.'});await guardaNela(id,s,LUGAR+76,-422);olhoB('feliz');vai('g',.85,400);leg('Guardado.','Com os três corações.',80);hora(904);await pausa(2200,id);
+  /* 6: a mesma pergunta, com a cabeça na sala */
+  sobe_(196);s.olham=1;s.brabo='reta';X.risco();await bot(id,{titulo:'E aí, o que tu acha?',t:54,dito:'15:04. Tu tava aqui.'},'Sexta não cabe','Segunda cabe');mostra();s.olham=0;s.brabo='feliz';X.caixa();S.salva();sacode(.8);olhoB('feliz');vai('g',.95,300);leg('Fechado. Segunda.','Ninguém fica até as nove.',58);$('topo').classList.add('on');await pausa(2500,id);
+  /* 7: agora pode */
+  entra(cria(sLua,{bx:-190,ex:110,g:1,fx:.35},{z:.8,pe:150,ela:1,no:()=>true,mus:'depois',ob:[[0,'feliz']]}),1,620);const l=A;hora(1080,1100);await espera(parado()?60:900,id);salta('ex',110,460,1,110);X.boing(300,.14);dps(260,()=>{l.nuv={ic:'polvo',t0:l.t};S.toque();pow('PLIM',-40,-520,{s:.7,cor:OURO})});
+  await bot(id,{titulo:'Seis horas. Agora pode.',t:54,dito:'Toma teu polvo.'},'Ver antes e depois')
+}
+
 /* ---------- a história ---------- */
 let volta=null,acabou=false;const CEU_A=['#FF9C78','#FFD9A0','#E8937A',['#B5566A','#A0607C','#C46A5C','#8A5A86']],CEU_B=['#8ED0E2','#FFF1D2','#B5DADB',['#C46A5C','#D98A5B','#B5566A','#A0607C']];
 const viva=()=>idH===vez;
@@ -1938,17 +2081,22 @@ const carimba=(id,em_=260)=>{if(id!==vez)return;[...$('linhas').children].forEac
 /* o mesmo botão, vários toques */
 const varios=(id,o,L,f)=>new Promise(r=>{let n=0;tela(id,{...o,pri:[L[0],()=>{if(n>=L.length)return;vibra(12);f(++n);if(n<L.length)$('pri').textContent=L[n];else r()}],sec:null})});
 
-async function conta(dep,so){
-  volta=dep;extra5=0;acabou=false;nCut=0;bolhas=[];palavras=[];ja({...DE,...FORA,luzR:0});const id=idH=nova();limpa();raiz=null;$('area').addEventListener('pointerdown',cutuca);
-  Object.assign(PL.v.min,{v:390,w:null});Object.assign(PL.v.rs,{v:0,w:null});PL.nome='antes';
+/* cada história: a hora em que começa, a hora pra onde rebobina, o convite e as duas metades */
+const H_={rua:{min:390,re:-120,antes:id=>antes(id),depois:id=>depois(id),abre:()=>cria(sCama,{q:.06,g:.5},{pe:196,zz:1,chv:1,no:deNoite,rel:[{...relogios[0],t0:-9}]}),cv:['A mesma manhã, duas vezes.','Uma sem mim, outra comigo.'],diz:['Ideia nunca te faltou.','Faltava sair de casa.']},
+  pia:{min:840,re:840,antes:id=>antesPia(id),depois:id=>depoisPia(id),abre:()=>cria(sPia,{q:.78,g:.5,bx:-250,fx:.5},{pe:196,pil:deLouca(3),seco:[],no:deNoite,ob:[[0,'leve']]}),cv:['A mesma louça, duas vezes.','Uma sem mim, outra comigo.'],diz:['Preguiça descansa.','Tu passou o dia pensando nela.']},
+  arroz:{min:1140,re:1140,antes:id=>antesArroz(id),depois:id=>depoisArroz(id),abre:()=>cria(sCozinha,{g:.5,bx:-190,fx:.5},{pe:196,no:deNoite,ob:[[0,'leve']]}),cv:['A mesma noite, duas vezes.','Repara na bancada.'],diz:['Lembrar, tu lembrou.','Só não foi na hora.']},
+  lua:{min:900,re:900,antes:id=>antesLua(id),depois:id=>depoisLua(id),abre:()=>cria(sReuniao,{voo:0,g:.5,fx:.4},{z:.88,pe:196,sl:12,ob:[[0,'leve']]}),cv:['A mesma reunião, duas vezes.','Repara na cadeira.'],diz:['Ideia nunca te faltou.','Só veio na hora da reunião.']}};
+async function conta(dep,so,qual){
+  qh=qual||QUAL[est.dor]||'rua';lista_=!!qual;const h=H_[qh];volta=dep;extra5=0;acabou=false;nCut=0;bolhas=[];palavras=[];ja({...DE,...FORA,luzR:0});const id=idH=nova();limpa();raiz=null;$('area').addEventListener('pointerdown',cutuca);
+  Object.assign(PL.v.min,{v:h.min,w:null});Object.assign(PL.v.rs,{v:0,w:null});PL.nome='antes';
   if(so==='rua'){PL.on=true;await antes(id,1);so='virada'}
   if(so==='virada'){PL.on=true;await virada(id)}
-  if(so&&so!=='dor'&&so!=='ver'){PL.on=true;PL.nome='depois';await(naPia()?depoisPia(id):depois(id));return fim(id)}/* atalho pra começar na segunda metade */
+  if(so&&so!=='dor'&&so!=='ver'){PL.on=true;PL.nome='depois';await h.depois(id);return fim(id)}/* atalho pra começar na segunda metade */
   /* convite: a história é a da dor que a pessoa escolheu */
-  const pia_=naPia(),[cv1,cv2]={comecar:['A mesma louça, duas vezes.','Uma sem mim, outra comigo.'],cama:['A mesma tarde, duas vezes.','Repara no celular.'],parar:['A mesma tarde, duas vezes.','Repara no “só mais um”.'],culpa:['A mesma manhã, duas vezes.','As duas começam erradas.'],gasto:['A mesma manhã, duas vezes.','Repara no dinheiro.']}[est.dor]||['A mesma manhã, duas vezes.','Uma sem mim, outra comigo.'];piaLimpa=false;
-  convidando=true;if(pia_){Object.assign(PL.v.min,{v:840,w:null});entra(cria(sPia,{q:.78,g:.5,bx:-250,fx:.5},{pe:196,pil:deLouca(3),seco:[],no:deNoite,ob:[[0,'leve']]}))}else entra(cria(sCama,{q:.06,g:.5},{pe:196,zz:1,chv:1,no:deNoite,rel:[{...relogios[0],t0:-9}]}));
+  const[cv1,cv2]=!lista_&&{cama:['A mesma tarde, duas vezes.','Repara no celular.'],parar:['A mesma tarde, duas vezes.','Repara no “só mais um”.'],culpa:['A mesma manhã, duas vezes.','As duas começam erradas.'],gasto:['A mesma manhã, duas vezes.','Repara no dinheiro.']}[est.dor]||h.cv;piaLimpa=false;
+  convidando=true;entra(h.abre());
   await new Promise(r=>{const v=l=>()=>{if(id!==vez)return;comSom(l);S.toque();vibra(10);r()};tela(id,{titulo:cv1,t:58,dito:cv2,pri:['Bora, com som',v(true)],sec:['Bora, sem som',v(false)]})});
-  convidando=false;await(pia_?antesPia(id):antes(id));await virada(id);await(pia_?depoisPia(id):depois(id));await fim(id)
+  convidando=false;await h.antes(id);await virada(id);await h.depois(id);await fim(id)
 }
 
 async function antes(id,so){
@@ -1992,7 +2140,7 @@ async function antes(id,so){
 
 async function virada(id){
   entra(cria(sEscuro,{bx:0,g:.12,fy:.25,ex:0},{no:()=>true,ob:[[0,'triste']]}),1,620);fala('calma','nin');await tela(id,{titulo:'Calma.',t:72,dito:'Ninguém morreu.'});await pausa(2300,id);
-  if(naPia())await tela(id,{titulo:'Preguiça descansa.',t:62,dito:'Tu passou o dia pensando nela.'});else{fala('ideia','casa');await tela(id,{titulo:'Ideia nunca te faltou.',t:58,dito:'Faltava sair de casa.'})}await pausa(3300,id);
+  const[dz,dw]=H_[qh].diz;if(qh==='rua')fala('ideia','casa');else if(qh==='lua')fala('ideia');await tela(id,{titulo:dz,t:58,dito:dw});await pausa(3300,id);
   fala('grito','sopro');await tela(id,{titulo:'Fogo não pega no grito.',t:54,dito:'Pega no sopro. Sopra aqui.'});
   await new Promise(r=>{let n=0;alvo('soprar a brasa',0,-185,390,390,()=>{n++;X.sopra();vibra(12);vai('sopro',1,120);dps(130,()=>vai('sopro',0,520,passou));vai('g',[0,.34,.62,1][n],420);olhoB(['','aperta','xis','feliz'][n]);
     if(n===1){pow('FUU',-190,-420,{s:.8});dps(260,()=>{po(0,-330,14,{cor:['#3A3F4C','#565C6B'],f:'fumo',v:380,g:-420,r:30,d:1.2,em:.25});X.cof();sacode(1);pow('COF',200,-430,{s:.8});leg('Só fumaça.','Sopra com vontade.',62)})}
@@ -2001,8 +2149,8 @@ async function virada(id){
   await espera(420,id);S.acende();X.bam();bate_(1.5);sacode(1.5);po(0,-200,46,{cor:[FOGO,PESSEGO,OURO],v:1250,e:3.2,g:900,d:1.1});po(0,-120,14,{cor:'#3A3F4C',f:'fumo',v:420,e:3.2,g:-300,r:34,d:1.1});vai('fy',0,300);vai('bx',-215,520,passou);vai('ela',1,480,passou);salta('ex',225,560,1,150);dps(560,()=>{X.pisa();bate_(.6);A.mus='depois'});fala('opa','cheguei','sou');
   await bot(id,{titulo:'Eu sou a Faísca.',t:62,dito:'Bora de novo. Agora comigo.'},'Rebobina');
   /* a manhã inteira volta de trás pra frente */
-  mostra();fala('rebobina');X.fita();bate_(.8);leg('Rebobina.','',72);$('topo').classList.add('on');anima(PL.v.min,naPia()?840:-120,1500,meio);anima(PL.v.rs,0,900,saida);
-  if(!parado()&&naPia()){entra(cria(sSofa,{q:.1,bx:-120,rol:3,g:.2,afunda:1},{pe:150}),-1,300);vai('rol',0,460);vai('q',.7,460);await espera(430,id);entra(cria(sPia,{q:.78,bx:-290,g:.4},{pil:deLouca(8),seco:[],pe:150}),-1,300);await espera(400,id)}else if(!parado()){entra(cria(sRua,{cam:300,bus:500,car:-1600,bx:40},{z:.7,pe:150,g:.36,ceu:CEU_A}),-1,300);vai('cam',-300,460);await espera(430,id);entra(cria(sBusca,{q:.9,bx:-90},{ach:[],pe:140}),-1,300);await espera(400,id)}
+  mostra();fala('rebobina');X.fita();bate_(.8);leg('Rebobina.','',72);$('topo').classList.add('on');anima(PL.v.min,H_[qh].re,1500,meio);anima(PL.v.rs,0,900,saida);
+  if(!parado()&&qh==='arroz'){entra(cria(sComodos,{cam:1700,bx:1660,g:.3},{z:1,pe:150}),-1,300);vai('cam',300,480);salta('bx',250,480,3,50);await espera(430,id);entra(cria(sCozinha,{bx:-250,g:.4},{pe:150,no:deNoite}),-1,300);await espera(400,id)}else if(!parado()&&qh==='lua'){entra(cria(sLua,{bx:0,g:.4},{z:.8,pe:150,no:()=>true}),-1,300);salta('bx',-300,460,2,120);await espera(430,id);entra(cria(sReuniao,{voo:900,g:.4,fx:.4},{z:.88,pe:150,sl:31}),-1,300);vai('voo',0,460,passou);await espera(480,id)}else if(!parado()&&naPia()){entra(cria(sSofa,{q:.1,bx:-120,rol:3,g:.2,afunda:1},{pe:150}),-1,300);vai('rol',0,460);vai('q',.7,460);await espera(430,id);entra(cria(sPia,{q:.78,bx:-290,g:.4},{pil:deLouca(8),seco:[],pe:150}),-1,300);await espera(400,id)}else if(!parado()){entra(cria(sRua,{cam:300,bus:500,car:-1600,bx:40},{z:.7,pe:150,g:.36,ceu:CEU_A}),-1,300);vai('cam',-300,460);await espera(430,id);entra(cria(sBusca,{q:.9,bx:-90},{ach:[],pe:140}),-1,300);await espera(400,id)}
   PL.nome='depois'
 }
 
@@ -2042,11 +2190,11 @@ async function depois(id){
   fala('comigo');dps(200,()=>{X.caixa();po(g(w,'bx'),-260,16,{f:'nota',v:820,r:17,d:1.5,g:1200,e:.9})});await bot(id,{titulo:'R$ 23 ficaram contigo.',t:56,dito:'7:58. Ninguém nem olhou.'},'Ver antes e depois')
 }
 
-const contas=()=>{const L=naPia()?[['Começar','não deu → 14:01'],['Pia',piaLimpa?'cheia → vazia':'cheia → metade'],['Celular','6 h → 0 h'],['Sofá','com culpa → em paz']]:[['Cama',`7:20 → 6:${30+extra5}`],['Chave','15 min → 0 min'],['Caminho','R$\u00a028 → R$\u00a05'],['Chegada','8:17 → 7:58']],i={gasto:2,culpa:3,cama:2,parar:2}[est.dor]||0;return[L[i],...L.filter((_,j)=>j!==i)]};
+const contas=()=>{const L=qh==='arroz'?[['Jantar','R$\u00a047 → R$\u00a03'],['Arroz','carvão → soltinho'],['Celular','sumiu → na mão'],['Cabeça','decorando → livre']]:qh==='lua'?[['Saída','21:00 → 18:00'],['Reunião','na lua → na sala'],['O polvo','sumiu → guardado'],['“Repete?”','3 vezes → 0']]:naPia()?[['Começar','não deu → 14:01'],['Pia',piaLimpa?'cheia → vazia':'cheia → metade'],['Celular','6 h → 0 h'],['Sofá','com culpa → em paz']]:[['Cama',`7:20 → 6:${30+extra5}`],['Chave','15 min → 0 min'],['Caminho','R$\u00a028 → R$\u00a05'],['Chegada','8:17 → 7:58']],i=!lista_&&['rua','pia'].includes(qh)&&{gasto:2,culpa:3,cama:2,parar:2}[est.dor]||0;return[L[i],...L.filter((_,j)=>j!==i)]};
 async function fim(id){
   PL.on=false;acabou=true;const s=cria(sFim,{bx:0,ex:0},{pe:196,rr:120,mus:'depois',ob:[[0,'feliz']]});entra(s);S.salva();const q=new Date(),tarde=est.pronto&&q.getHours()<5;if(tarde)dps(1700,()=>fala('dormir'));
-  const p=bot(id,{titulo:'Antes e depois.',t:66,dito:tarde?`São ${q.getHours()}:${String(q.getMinutes()).padStart(2,'0')}. Vai dormir.`:'É um exemplo. Falta o teu.',semVolta:true,linhas:contas()},est.pronto?'Voltar pro app':'Montar o meu','Ver de novo');setTimeout(()=>carimba(id,300),170);const r=await p;
-  r===2?conta(volta,'ver'):sai()
+  const p=bot(id,{titulo:'Antes e depois.',t:66,dito:tarde?`São ${q.getHours()}:${String(q.getMinutes()).padStart(2,'0')}. Vai dormir.`:'É um exemplo. Falta o teu.',semVolta:true,linhas:contas()},lista_?'Ver outra':est.pronto?'Voltar pro app':'Montar o meu','Ver de novo');setTimeout(()=>carimba(id,300),170);const r=await p;
+  r===2?conta(volta,'ver',lista_&&qh):sai()
 }
 /* o laço do app chama aqui. sem história no palco, devolve falso e o app desenha o dele */
 function trim2(){for(let i=0;i<9;i++)nota(i%2?1320:1100,i*.055,.05,.12,0,'square')}
@@ -2059,9 +2207,11 @@ function anda(dt){
 return{conta,anda,pinta,viva,noite:()=>A.no(A),convite:()=>convidando&&viva(),pulavel:()=>viva()&&!acabou}
 })();
 const depoisDela=()=>est.pronto?ajustes():APPLE&&!APP&&!ficouAqui?instala():abre();
+/* todas ficam à mão: a da dor escolhida abre sozinha, as outras moram aqui */
+function asHistorias(){const id=nova(),v=(n,s,k)=>[n,s,()=>HIST.conta(asHistorias,'ver',k)];S.toque();cara('feliz');olha(0,-.3);cena(id,{titulo:'Qual história?',t:62,precisa:true,volta:depoisDela,linhas:[v('O arroz','quem esquece','arroz'),v('A reunião','quem viaja','lua'),v('A manhã','quem se atrasa','rua'),v('A louça','quem trava','pia')],r:96,corpo:{...LIMPA,luzR:1100}})}
 /* </historia> */
 /* ícone que volta do fundo não recarrega sozinho: se saiu versão nova, troca, mas nunca em cima de alarme, pergunta ou história */
-const VERSAO_='faisca-51ebbcaa1c';let saiuNova=false;
+const VERSAO_='faisca-7a46499924';let saiuNova=false;
 const parada_=()=>!document.hidden&&(NAVEGA.includes(atual)||atual==='pedeaviso')&&atual!=='hist'&&!real&&location.hash.length<2&&!naHora(45);
 async function trocaVersao(){if(!saiuNova)return;for(let i=0;i<12;i++){const k=(await caches.keys()).filter(x=>x!=='faisca-letras'&&x.startsWith('faisca-'));if(k.length===1){if(k[0]===VERSAO_)saiuNova=false;else if(parada_())location.reload();return}await new Promise(r=>setTimeout(r,500))}}
 if('serviceWorker'in navigator&&window.isSecureContext){const sw=navigator.serviceWorker;sw.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(document.hidden)return;r.update().catch(()=>{});trocaVersao().catch(()=>{})})).catch(()=>{});sw.addEventListener('controllerchange',()=>{saiuNova=true;trocaVersao().catch(()=>{})})}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
