@@ -36,6 +36,8 @@ canvas{position:absolute;left:0;top:0;pointer-events:none}
 h1,p{margin:0}
 h1,.n{font-family:var(--titulo);font-weight:800;letter-spacing:-.045em;line-height:.92}
 #volta{left:12px;right:auto;top:8px;min-height:52px;padding:0 12px;font-weight:700;text-decoration:underline;text-underline-offset:4px;z-index:3}
+#mic{position:absolute;right:58px;top:8px;width:48px;height:52px;display:none;place-items:center;z-index:3;color:inherit}
+#area.commenu #mic{display:grid}
 #som{position:absolute;right:10px;top:8px;width:52px;height:52px;display:grid;place-items:center;z-index:3}
 #som .mudo,#som[aria-pressed=false] .onda{display:none}#som[aria-pressed=false] .mudo{display:inline}
 #topo{top:calc(72px*var(--k));display:grid;gap:calc(16px*var(--k));justify-items:start}
@@ -143,6 +145,7 @@ h1,.n{font-family:var(--titulo);font-weight:800;letter-spacing:-.045em;line-heig
   <div class="g" id="resp"></div>
   <div class="g" id="acoes"><button id="pri" style="font-weight:700"></button><button id="sec"></button></div>
   <button class="g" id="volta">Voltar</button>
+  <button id="mic" aria-label="Falar com a Faísca"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>
   <button id="som" aria-label="som" aria-pressed="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z" fill="currentColor"/><path class="onda" d="M15.5 9a4.5 4.5 0 0 1 0 6M18.3 6.3a8.5 8.5 0 0 1 0 11.4"/><path class="mudo" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
 </main></div>
 <div id="avisos" role="group" aria-label="mandar um aviso para o celular" hidden></div>
@@ -440,12 +443,12 @@ const TRAVAS={
   chato:{n:'Morro no repetitivo',a:'Que tarefa chata',m:['delega','graca'],diz:'Senha com caractere especial. Morri.',vai(){cara('reta','dorme');olha(-.4,.4);mola({sq:.16},80,13)}}};
 const TRATO={saida:'Te chamo e vou contigo até a porta.',impulso:'Testo se é brasa ou fogo de palha.',passo:'Te dou um passo ridículo de pequeno.',medida:'Meço em música e banho. A hora eu vigio.',bolso:'Guardo no bolso e te devolvo.',pouso:'Te ajudo a pousar sem perder o fio.',espiar:'A gente só espia, eu junto.',despejo:'Tu despeja tudo, eu devolvo uma.',resgate:'Faço um escândalo até tu levantar.',reacende:'Tu esfrega a brasa e o dia volta.',delega:'O banal sai da tua mão.',graca:'Repetido vira jogo.',junto:'Tu faz. Eu fico do lado.',fio:'Tu viaja. Eu seguro o fio.'};
 const PISTAS=[['chato',/chat[oa]|t[eé]di|repet|banal|rotin|burocra|planilha/],['saida',/sair de casa|n[aã]o saio|da porta/],['gasto',/gast|compr|dinheiro|cart[aã]o|uber|ifood|delivery/],['cama',/celular|cama|sof[aá]|tela|rol(o|ar)|levant/],['lua',/mundo da lua|avoad|distra|desatent|viaj|desligad|reuni|\baula/],['cheia',/abas?|cabe[cç]a|mente|pens|ansi|barulho/],['evitar',/vergonha|respond|mensag|boleto|conta|sumi|evit|lig(ar|a[cç])/],['esquecer',/esque|lembr|mem[oó]ria|perd[io] (a|o) (chave|fio)/],['parar',/hiperfoco|n[aã]o paro|parar|jog(o|ar)|vir(o|ar) a noite/],['tempo',/hora|atras|tempo|prazo|esper/],['culpa',/culpa|pregui|errei|erro|fracass|burr/]];
-const ZERO=()=>({esc:[],tom:'debochada',troca:{},minha:'',base:'comecar',pronto:false,rotas:[],feitos:{},cap:0,visto:[],livro:[],saidas:[],parado:[],ideias:[],mins:{},tempos:{},uso:[],coisas:[],marcas:[],pontos:[],calou:{},semana:0,cansado:false,hist:false,cedo:5,meta:null,escuta:null,ponto:null,vigia:false,hoje:null,frase:'curta',hora:'numero',voz:false,fala:'sim',insiste:'sim',relogio:null,passo:null,em:0,sinc:0,eu:{r:{},p:[],perfil:'',fim:false,mao:false},comb:[],teste:null,diario:{},se:[],baixo:false,sono:'',dor:'',brasa:null,rola:[],dormir:0,noitinha:null,trocas:{},esquece:null,esqH:null,foi:{},pausa:null,pulei:{},fiquei:{},usei:[]});let est=ZERO(),foco=null;const CH='faisca-v4';
+const ZERO=()=>({esc:[],tom:'debochada',troca:{},minha:'',base:'comecar',pronto:false,rotas:[],feitos:{},cap:0,visto:[],livro:[],saidas:[],parado:[],ideias:[],mins:{},tempos:{},uso:[],coisas:[],marcas:[],pontos:[],calou:{},semana:0,cansado:false,hist:false,cedo:5,meta:null,escuta:null,ponto:null,vigia:false,hoje:null,frase:'curta',hora:'numero',voz:false,fala:'sim',insiste:'sim',relogio:null,passo:null,em:0,sinc:0,eu:{r:{},p:[],perfil:'',fim:false,mao:false},comb:[],teste:null,diario:{},se:[],baixo:false,sono:'',dor:'',brasa:null,rola:[],dormir:0,noitinha:null,trocas:{},esquece:null,esqH:null,pedidos:[],conex:{},agx:{},foi:{},pausa:null,pulei:{},fiquei:{},usei:[]});let est=ZERO(),foco=null;const CH='faisca-v4';
 /* saida é sempre a que está em jogo agora; dias, alarmes e folga moram dentro dela */
 function viva(e){const c=(k,z)=>Object.defineProperty(e,k,{configurable:true,enumerable:false,get:()=>{const r=rota();return r?r[k]:z},set:v=>{const r=rota();if(r)r[k]=v}});c('dias',[1,2,3,4,5]);c('alarmes',{});c('antes',0);c('antesDia',{});Object.defineProperty(e,'saida',{configurable:true,enumerable:false,get:()=>rota()});return e}
 function migra(e){
   if(e.voz){e.fala='tudo';e.voz=false}
-  if(e.esquece)e.esquece=Array.isArray(e.esquece)?e.esquece.filter(x=>x&&typeof x.k==='string'&&typeof x.n==='string'&&['acordar','sair','chegar','noite','hora'].includes(x.o)).slice(0,3).map(x=>({k:x.k,n:x.n.slice(0,20),o:x.o})):null;if(typeof e.esqH!=='number')e.esqH=null;
+  if(e.esquece)e.esquece=Array.isArray(e.esquece)?e.esquece.filter(x=>x&&typeof x.k==='string'&&typeof x.n==='string'&&['acordar','sair','chegar','noite','hora'].includes(x.o)).slice(0,3).map(x=>({k:x.k,n:x.n.slice(0,20),o:x.o})):null;if(typeof e.esqH!=='number')e.esqH=null;e.pedidos=Array.isArray(e.pedidos)?e.pedidos.filter(x=>x&&typeof x.t==='string'&&typeof x.em==='number').slice(-60):[];for(const k of['conex','agx'])if(!e[k]||typeof e[k]!=='object')e[k]={};
   if(e.saida&&!e.rotas.length)e.rotas=[{...e.saida,id:1,data:null,custo:e.saida.custo!==false,dias:e.dias||[1,2,3,4,5],alarmes:e.alarmes||{},antes:e.antes||0,antesDia:e.antesDia||{},passos:['Roupa','Dente','Sapato']}];
   if(e.guardado)e.ideias.push({id:1,t:e.guardado,q:'chegar',em:Date.now(),ate:Date.now()});if(e.relogio&&!e.relogio.v)e.relogio={v:null,ok:true};
   for(const k of['saida','dias','alarmes','antes','antesDia','guardado','vis'])delete e[k];return e
@@ -471,7 +474,7 @@ function une(x,quieto){
   if((e.brasa||{tot:0}).tot>(n.brasa||{tot:-1}).tot)n.brasa=e.brasa;for(const k of['livro','saidas','parado','ideias','uso','pontos','se','rola','usei'])n[k]=mais(n[k],e[k]);for(const k of['foi','trocas','fiquei'])n[k]=e.em>x.em?{...n[k],...e[k]}:{...e[k],...n[k]};if(e.em>x.em){n.pausa=e.pausa;n.dormir=e.dormir||n.dormir;n.noitinha=e.noitinha||n.noitinha;n.esquece=e.esquece||n.esquece;n.esqH=e.esqH??n.esqH}else{n.esquece=n.esquece||e.esquece;n.esqH=n.esqH??e.esqH;n.dormir=n.dormir||e.dormir;n.noitinha=n.noitinha||e.noitinha}n.diario={...e.diario,...n.diario};n.teste=n.teste||e.teste;if(!n.eu.fim||e.eu.fim&&(e.eu.viu||0)>(n.eu.viu||0)){n.eu=e.eu;n.comb=[...new Set([...e.comb,...n.comb])].slice(0,Math.max(5,e.comb.length))}
   e.rotas.forEach((r,i)=>{const m=n.rotas.find(y=>y.lugar===r.lugar&&y.chega===r.chega&&y.data===r.data);if(m){if(e.em>x.em)Object.assign(m,{...r,id:m.id});return id[r.id]=m.id}const c={...r};if(n.rotas.some(y=>y.id===r.id))c.id=Date.now()+i;id[r.id]=c.id;n.rotas.push(c)});
   if(e.relogio){const v={...(n.relogio&&n.relogio.v)};for(const k in e.relogio.v||{})if(id[k])v[id[k]]=e.relogio.v[k];n.relogio={...n.relogio,...e.relogio,v:e.relogio.v?v:null}}
-  n.minha=n.minha||e.minha;if(e.em>x.em){if(e.dor)n.dor=e.dor;n.esc=[...new Set([...e.esc,...n.esc])];n.feitos={...n.feitos,...e.feitos};if(e.hoje&&e.hoje.d===hoje()&&!(n.hoje&&n.hoje.d===hoje()))n.hoje=e.hoje}else if(!n.esc.length)n.esc=e.esc;if(!n.brasa)n.brasa=e.brasa;if((e.hist||0)>(n.hist||0))n.hist=e.hist;n.meta=n.meta||e.meta;n.semana=n.semana||e.semana;n.pronto=true;n.visto=[...new Set([...n.visto,...e.visto])];aplica(n,Date.now(),x.em);sobe(300);if(!quieto&&!real&&RAIZ[atual])RAIZ[atual]()
+  {const[a,b]=e.em>x.em?[e,n]:[n,e];n.pedidos=[...a.pedidos,...b.pedidos.filter(y=>!a.pedidos.some(z=>z.id===y.id))];n.conex={...b.conex,...a.conex}}n.minha=n.minha||e.minha;if(e.em>x.em){if(e.dor)n.dor=e.dor;n.esc=[...new Set([...e.esc,...n.esc])];n.feitos={...n.feitos,...e.feitos};if(e.hoje&&e.hoje.d===hoje()&&!(n.hoje&&n.hoje.d===hoje()))n.hoje=e.hoje}else if(!n.esc.length)n.esc=e.esc;if(!n.brasa)n.brasa=e.brasa;if((e.hist||0)>(n.hist||0))n.hist=e.hist;n.meta=n.meta||e.meta;n.semana=n.semana||e.semana;n.pronto=true;n.visto=[...new Set([...n.visto,...e.visto])];aplica(n,Date.now(),x.em);sobe(300);if(!quieto&&!real&&RAIZ[atual])RAIZ[atual]()
 }
 async function conecta(){
   try{if(!window.claude||!claude.use||NAT)return;const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;nuvem=db.doc(`data/users/${id}/estado`);
@@ -497,13 +500,15 @@ function dizer(t){$('dito').hidden=!t;$('dito').textContent=t||'';falaT(t);P.sq.
 function titulo(t,tam,lg=342){$('titulo').hidden=!t;$('titulo').textContent=t.replace(/R\$ /g,'R$\u00a0');let v=tam||(t.length<17?80:t.length<27?64:50);const e=$('titulo');do e.style.setProperty('--t',v+'px');while(e.scrollWidth>lg&&(v-=4)>30)}
 const pil=(t,f,cls='pil')=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=t;b.onclick=()=>f(t,b);return b};
 let ficaB=false;
+let fechando_=false;
 async function cena(id,o){
+  if(o.menu&&!real&&!fechando_&&NAT&&NAT.destranca)NAT.destranca();
   ficaB=!!o.brasa;mostra();ficaB=false;await espera(parado()?90:140,id);atual=o.nome||'metodo';const mn=o.menu&&!real;$('area').classList.toggle('commenu',!!mn);if(mn)marcaMenu(o.menu);$('topo').style.right=o.larg?366-o.larg+'px':'';titulo(o.titulo||'',o.t,o.larg);const di=o.dito&&(o.precisa||est.frase!=='minima')?o.dito:'';$('dito').classList.remove('link');$('dito').hidden=!di;$('dito').textContent=di.replace(/R\$ /g,'R$\u00a0');
   voltaF=o.volta||(primeira?casa:raiz)||casa;primeira=false;
   $('campo').hidden=!o.campo;if(o.campo){$('txt').inputMode=o.numero?'decimal':'text';$('txt').maxLength=o.max||42;$('txt').value='';$('txt').placeholder=o.campo;$('txt').setAttribute('aria-label',o.titulo||o.campo);aoEnviar=o.envia}
   $('tags').hidden=!o.tags;$('tags').classList.toggle('junta',!!o.junta);if(o.tags)$('tags').replaceChildren(...o.tags.map(([n,f,s])=>{const b=pil(n,f);if(s!==undefined)b.setAttribute('aria-pressed',s);return b}));else $('tags').replaceChildren();if(o.campo&&(o.digita||!o.pri&&!o.semBotao))digita();else $('txt').oninput=null;extras(o);
   temL=!!o.linhas;temR=!!o.resp;if(temR)$('resp').replaceChildren(...o.resp.filter(Boolean).map(([n,f])=>pil(n,f,'')));botoes(o.pri,o.sec);if(temL)poeLinhas(o.linhas);if(o.predio)janela(o.predio);else if(o.folha!==undefined){const F=$('folha'),[a,b]=zona();F.textContent=o.folha;F.scrollTop=0;F.style.top=a+14+'px';F.style.maxHeight=Math.max(90,b-a-28)+'px';canto(o.corpo||{...LIMPA,luzR:1100})}else if(o.chao){const[a,b]=zona(),r=Math.min(P.r.t,(b-a-70)/2);mola({y:b-r-28,r},90,14);if(o.chao>1)mola({oy:b-86,ox:P.x.t+r+58},90,14)}else if(o.bola!==false)acomoda(o);
-  mostra(...(o.titulo||o.dito||o.campo||o.tags?['topo']:[]),...(o.pri||o.sec?['acoes']:[]),...(temR?['resp']:[]),...(mn?['menu']:o.semVolta?[]:['volta']),...(temL?['linhas']:[]),...(o.folha!==undefined?['folha']:[]),...(o.mais||[]));if(o.nome==='hist')return;falaT(`${o.titulo||''}\n${di}`,di?di.split(' ').length:0);
+  mostra(...(o.titulo||o.dito||o.campo||o.tags?['topo']:[]),...(o.pri||o.sec?['acoes']:[]),...(temR?['resp']:[]),...(mn?['menu']:o.semVolta?[]:['volta']),...(temL?['linhas']:[]),...(o.folha!==undefined?['folha']:[]),...(o.mais||[]));if(o.nome==='hist'||o.nome==='fala')return;falaT(`${o.titulo||''}\n${di}`,di?di.split(' ').length:0);
 }
 /* mais e menos: segura e ele corre */
 function extras(o){$('nums').hidden=!o.nums;$('dias').hidden=!o.dias;$('links').hidden=!o.links;
@@ -862,6 +867,7 @@ function momento(){
   if(est.vigia&&(gira(a)>=1260||gira(a)<300))return{q:'De noite tu gasta.',t:'Me testa antes',f(){inicia('gasto','impulso')}};
   if(est.teste&&diasDoTeste()>=7&&!h.vt)return{q:'Sete dias de teste.',t:'Ver no que deu',f(){h.vt=1;guarda();verTeste()}};
   const w=emDias(0).getDay(),tem=w===0&&a>=1080?0:w===1?-1:null;if(tem!==null&&!h.sm&&resumo(tem).algo)return{q:'A semana fechou.',t:'Me conta como foi',f(){h.sm=1;guarda();minhaSemana(tem)}};
+  if(NAT&&NAT.ouvir&&est.pronto&&!CNX().viu&&!emPausa())return{q:'Quer um botão pra falar?',t:'Põe o botão',f(){CNX().viu=1;guarda();comoBotao()}};
   const ro=est.rola.length&&est.rola.reduce((a,b)=>a.em<b.em?a:b);if(ro)return{q:`${ro.n} rolando.`,t:'Já resolvi',f(){rolouFim(ro)}};
   /* percebeu um padrão: mostra e pergunta. sem o sim da pessoa, nada muda */
   if(!h.pc&&!emPausa()&&percepcoes().length)return{q:'Percebi uma coisa.',t:'Me conta',f(){h.pc=1;guarda();percebi(0,null,true)}};
@@ -871,19 +877,19 @@ function momento(){
 }
 function saiExemplo(){if(real){est=real;real=null;vel(velReal)}sim=false;amostra=null}
 async function casa(){
-  vB=null;saiExemplo();saindo=false;ceuDe='manha';if(aDescer){const x=aDescer,n=x.em>est.em&&deLa(x);aDescer=null;if(n)aplica(chegada(n),x.em,x.em);else if(x.em>est.sinc)une(x,1)}raiz=null;foco=null;rasc=null;temL=false;acesa(false);if(est.passo!==null){est.passo=null;guarda()}const muda=pendente();if(muda)return mudaRelogio(muda);if(querAviso())return pedeAviso();if(faltaDias())return novosDias();
-  const vence=est.parado.find(p=>p.ate<Date.now());galeria=false;if(vence)return ainda(vence);const iv=est.ideias.find(x=>x.ate&&x.ate<Date.now());if(iv)return mostraIdeia(iv);const velha=isoDe(emDias(-1));if(est.rotas.some(r=>r.data&&r.data<velha)){const vai=est.rotas.filter(r=>r.data&&r.data<velha&&!r.casa).map(r=>({...r,id:0,data:null}));est.usei=[...vai,...est.usei].filter((r,i,L)=>L.findIndex(y=>y.lugar===r.lugar&&y.chega===r.chega)===i).slice(0,3);est.rotas=est.rotas.filter(r=>!r.data||r.data>=velha);for(const k of['foi','fiquei'])for(const i in est[k])if(!est.rotas.some(r=>r.id==i))delete est[k][i];guarda()}const ro=rolouVencida();if(ro)return rolou(ro);const cp=capNovo();if(cp)return capitulo(cp);{const u=proximaSaida(),g=u?agoraMin()-u.off*1440:0,L=u&&g>=u.p.acordar&&g<u.p.porta?[]:esqAgora();if(L.length)return lembra(L,()=>casa())}const qd=perguntaDoDia();if(qd)return perguntaDia(qd);const id=nova(),m=momento();bolhas=[];palavras=[];ritmo=4.2;const q=[...new Set([...(est.esc.length?est.esc:['comecar']),...(cabeca()?cabeca().ac:[])])];
+  vB=null;saiExemplo();saindo=false;ceuDe='manha';if(aDescer){const x=aDescer,n=x.em>est.em&&deLa(x);aDescer=null;if(n)aplica(chegada(n),x.em,x.em);else if(x.em>est.sinc)une(x,1)}raiz=null;foco=null;rasc=null;temL=false;acesa(false);if(est.passo!==null){est.passo=null;guarda()}{const pv=est.pronto?pedVencidos():[];if(pv.length)return pv.length>2?pedTras(pv):pedToca(pv[0])}const muda=pendente();if(muda)return mudaRelogio(muda);if(querAviso())return pedeAviso();if(faltaDias())return novosDias();
+  const vence=est.parado.find(p=>p.ate<Date.now());galeria=false;if(vence)return ainda(vence);const iv=est.ideias.find(x=>x.ate&&x.ate<Date.now());if(iv)return mostraIdeia(iv);const velha=isoDe(emDias(-1));if(est.rotas.some(r=>r.data&&r.data<velha)){const vai=est.rotas.filter(r=>r.data&&r.data<velha&&!r.casa).map(r=>({...r,id:0,data:null}));est.usei=[...vai,...est.usei].filter((r,i,L)=>L.findIndex(y=>y.lugar===r.lugar&&y.chega===r.chega)===i).slice(0,3);est.rotas=est.rotas.filter(r=>!r.data||r.data>=velha);for(const k of['foi','fiquei'])for(const i in est[k])if(!est.rotas.some(r=>r.id==i))delete est[k][i];guarda()}const ro=rolouVencida();if(ro)return rolou(ro);{const pv=pedVencidos();if(pv.length)return pv.length>2?pedTras(pv):pedToca(pv[0])}const cp=capNovo();if(cp)return capitulo(cp);{const u=proximaSaida(),g=u?agoraMin()-u.off*1440:0,L=u&&g>=u.p.acordar&&g<u.p.porta?[]:esqAgora();if(L.length)return lembra(L,()=>casa())}const qd=perguntaDoDia();if(qd)return perguntaDia(qd);const id=nova(),m=momento();bolhas=[];palavras=[];ritmo=4.2;const q=[...new Set([...(est.esc.length?est.esc:['comecar']),...(cabeca()?cabeca().ac:[])])];
   $('pergunta').textContent=m?m.q:emPausa()?est.pausa.m==='viagem'?'Viajando. E agora?':'Folga. E agora?':nm()?`E agora, ${nm()}?`:'E agora?';marcaMenu('casa');temR=false;
   $('outras').replaceChildren(...(leve_()?[]:m?q.filter(i=>i!=='saida'):q.slice(1)).slice(0,2).map(i=>pil(acao(i),()=>entra(i))),pil('Outra coisa',()=>tudo()));
   const a=104*K,b=H-102-$('outras').offsetHeight-14,r=Math.min(187,(b-a)/2);casaP={x:195,y:(a+b)/2,r};grandeF=m?()=>{ondular(casaP.x,casaP.y);S.toque();vibra(14);m.f()}:(x,y)=>entra(q[0],x,y);
-  {const q=$('pergunta').style;q.left=est.brasa?'82px':'';q.fontSize=q.whiteSpace='';if(est.brasa){q.whiteSpace='nowrap';const w=$('pergunta').scrollWidth;const f=24*278/w;if(w>286)q.fontSize=Math.max(18,f)+'px';if(f<18)q.whiteSpace=''}}mostra();atual='casa';mola({...LIMPA,x:195,y:casaP.y,r,fs:.68,luzR:1100},58,12.5);cara('dorme');olha(0,-1.62);
+  {const q=$('pergunta').style;q.left=est.brasa?'82px':'';q.fontSize=q.whiteSpace='';if(est.brasa){q.whiteSpace='nowrap';const w=$('pergunta').scrollWidth;const f=24*278/w;if(w>286)q.fontSize=Math.max(18,f)+'px';if(f<18)q.whiteSpace=''}}if(!fechando_&&!real&&NAT&&NAT.destranca)NAT.destranca();mostra();atual='casa';mola({...LIMPA,x:195,y:casaP.y,r,fs:.68,luzR:1100},58,12.5);cara('dorme');olha(0,-1.62);
   const n=m?m.t:acao(q[0]),g=$('grande'),s=g.firstChild,lg=Math.min(r*2,372),tam=t=>`${r*(t.length<13?.33:t.length<20?.288:t.length<27?.245:.2)}px`;g.style.cssText=`width:${r*2}px;height:${r*2}px;padding:${r*.24}px ${(r*2-lg)/2+22}px 0;font-size:${tam(n)}`;
   await espera(parado()?80:240,id);s.textContent=n;mostra('grande','outras','menu','pergunta',...(est.brasa?['brasa']:[]));if(est.brasa){const q=$('pergunta'),bx=46,by=q.offsetTop+q.offsetHeight/2;brasaEm(bx,by,Math.min(17,20*K));const e=$('brasa');e.style.left=bx-32+'px';e.style.top=by-32+'px';e.setAttribute('aria-label',`${est.brasa.n||'Tua brasa'}. ${humorB(vidaB())}`);e.onclick=()=>{cutucaB('xis',8);minhaBrasa()}}
 }
 function entra(i,x=casaP.x,y=casaP.y+casaP.r*.8){ondular(x,y);S.toque();vibra(14);P.sq.d+=2.5;cara('feliz');inicia(i)}
 /* tudo que ela sabe fazer, mesmo o que a pessoa não escolheu */
-function tudo(pg=0){const id=nova(),fora=est.esc.length?est.esc:['comecar'],T_=[['Hoje tá diferente',diferente],['Deixei uma coisa rolando',deixei],['Escolhe uma pra mim',()=>escolhePraMim()],...Object.keys(TRAVAS).filter(i=>!fora.includes(i)).map(i=>[TRAVAS[i].a,()=>{S.toque();inicia(i)}]),['Será que eu fiz?',()=>feito(()=>tudo(pg))]],n=T_.length>8?6:8;S.toque();raiz=null;cara('leve');olha(0,-.4);cena(id,{titulo:'Do que tu precisa?',t:54,volta:pg?()=>tudo(0):casa,tags:T_.slice(pg*n,pg*n+n),sec:T_.length>pg*n+n?['Ver mais',()=>tudo(pg+1)]:null,r:96,corpo:{...LIMPA,luzR:1100}})}
-function ajustes(){const id=nova();raiz=null;palavras=[];bolhas=[];cara('leve');olha(0,-.4);cena(id,{titulo:'Ajustes',t:72,volta:eu,tags:[['Como eu falo',comoFalo],...(podeAviso()?[['Avisos na tela',avisos]]:[]),...(NAT||!est.rotas.length?[]:APPLE?!faltaLigar()?APP?[]:[['Fica de olho em mais',vigiar]]:[['Ligar no iPhone',()=>iphone()]]:[['Ligar no celular',noCelular]]),...(NAT?[]:[['Ver um dia de exemplo',verTocar]]),['Ver as histórias',asHistorias],...(APPLE&&!APP?[['Pôr na tela de início',instala]]:[]),['Meus dados',meusDados]],r:112,corpo:{...LIMPA,luzR:1100}})}
+function tudo(pg=0){const id=nova(),fora=est.esc.length?est.esc:['comecar'],T_=[['Me lembra de uma coisa',()=>fala({volta:()=>tudo()})],['Hoje tá diferente',diferente],['Deixei uma coisa rolando',deixei],['Escolhe uma pra mim',()=>escolhePraMim()],...Object.keys(TRAVAS).filter(i=>!fora.includes(i)).map(i=>[TRAVAS[i].a,()=>{S.toque();inicia(i)}]),['Será que eu fiz?',()=>feito(()=>tudo(pg))]],n=T_.length>8?6:8;S.toque();raiz=null;cara('leve');olha(0,-.4);cena(id,{titulo:'Do que tu precisa?',t:54,volta:pg?()=>tudo(0):casa,tags:T_.slice(pg*n,pg*n+n),sec:T_.length>pg*n+n?['Ver mais',()=>tudo(pg+1)]:null,r:96,corpo:{...LIMPA,luzR:1100}})}
+function ajustes(){const id=nova();raiz=null;palavras=[];bolhas=[];cara('leve');olha(0,-.4);cena(id,{titulo:'Ajustes',t:72,volta:eu,tags:[['Como eu falo',comoFalo],...(podeAviso()?[['Avisos na tela',avisos]]:[]),...(NAT?[['Falar e conectar',conexoes]]:[]),...(NAT||!est.rotas.length?[]:APPLE?!faltaLigar()?APP?[]:[['Fica de olho em mais',vigiar]]:[['Ligar no iPhone',()=>iphone()]]:[['Ligar no celular',noCelular]]),...(NAT?[]:[['Ver um dia de exemplo',verTocar]]),['Ver as histórias',asHistorias],...(APPLE&&!APP?[['Pôr na tela de início',instala]]:[]),['Meus dados',meusDados]],r:112,corpo:{...LIMPA,luzR:1100}})}
 function meusDados(){const id=nova(),c=nuvem&&leu;cara('feliz');olha(0,-.3);cena(id,{titulo:c?'Salvo na tua conta.':'Salvo neste aparelho.',t:62,dito:c?'Só tu vê. Abre em qualquer aparelho teu.':APP?'Se apagar o ícone, some. Copia de vez em quando.':'Se limpar o navegador, some.',precisa:true,volta:ajustes,tags:[['Copiar minhas definições',copiaDefs],['Colar de outro lugar',()=>colaDefs(meusDados)]],pri:['Tá bom assim',ajustes],sec:['Apagar tudo',apagar],r:112,corpo:{...LIMPA,luzR:1100}})}
 /* levar tudo de um lugar pro outro: copia aqui, cola lá. o relógio não vai junto, cada lugar liga o seu */
 const SELO='FAISCA1.',paraTexto=()=>SELO+btoa(Array.from(new TextEncoder().encode(JSON.stringify({...(real||est),relogio:null,passo:null,rola:[],em:0,sinc:0})),x=>String.fromCharCode(x)).join(''));
@@ -1009,7 +1015,7 @@ async function cochila(){const id=nova();cara('dorme');mola({sq:.2},40,11);await
 const semTimer=id=>{cara('leve');olha(.6,-.7);cena(id,{titulo:'Agora vai lá sem timer, vai.',t:54,dito:d('A geladeira não vai a lugar nenhum. Eu conferi.','Quando der.'),pri:['Tô vendo',salvar],sec:['Hoje não vai dar',naoDeu],chao:1})};
 
 /* ---------- fora do app: alarme, porta, rua e dinheiro ---------- */
-const APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,NAT=window.FaiscaNativa||null,APPLE=/iPhone|iPad|iPod/.test(navigator.userAgent),EX={id:0,data:null,dias:[1,2,3,4,5],alarmes:{},antes:0,antesDia:{},passos:['Roupa','Dente','Sapato'],lugar:'Trabalho',chega:480,viagem:30,vai:5,carro:28,modo:'Ônibus',kit:['Chave','Celular','Carteira'],custo:true},sd=()=>{const r=est.saida;return!r||saindo&&r.casa?EX:r};
+const APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,NAT=window.FaiscaNativa||null,IOS=!!(NAT&&NAT.iphone),APPLE=/iPhone|iPad|iPod/.test(navigator.userAgent),EX={id:0,data:null,dias:[1,2,3,4,5],alarmes:{},antes:0,antesDia:{},passos:['Roupa','Dente','Sapato'],lugar:'Trabalho',chega:480,viagem:30,vai:5,carro:28,modo:'Ônibus',kit:['Chave','Celular','Carteira'],custo:true},sd=()=>{const r=est.saida;return!r||saindo&&r.casa?EX:r};
 const custa=()=>!!(est.saida&&est.saida.custo),dif=()=>custa()?Math.max(0,sd().carro-sd().vai):0,deQue=()=>`Vou de ${sd().modo.toLowerCase()}`.replace('de a pé','a pé');
 /* no dia do plano, entre acordar e chegar */
 const valendo=r=>{const a=agoraMin();for(const off of[0,1]){if(!r||!acontece(r,off))continue;const p=plano(r,off),g=a-off*1440;if(g>=p.acordar-5&&g<=p.chegou+30)return{off,p,g}}return null},noPlano=()=>{if(real)return true;const r=rota(),v=valendo(r);return!!v&&!estado(r,v.off)},faltaPorta=()=>{const t=dura(sd()),v=sim||saindo||!noPlano()?null:valendo(rota());return v?clamp(v.p.porta-v.g,1,Math.max(t,45)):t};
@@ -1149,7 +1155,7 @@ const VOLTA_EM={saida:['Na saída','Sai junto com o kit.','na saída'],amanha:['
 function quandoVolta(q){if(q==='amanha'){const d=emDias(1),c_=est.cedo*60,v=viraMin();d.setHours(0,0,0,0);d.setMinutes(c_>=v&&c_<v+960?c_:v+240);return+d}return q==='abrir'?Date.now()+6e4:q==='chegar'?Date.now()+108e5:null}
 function guardaIdeia(t,q){aquece(.04);est.ideias.push({id:Date.now()+Math.random(),t:t[0].toUpperCase()+t.slice(1),q,em:Date.now(),ate:quandoVolta(q)});guarda()}
 const quandoFoi=(t,dia)=>{const d=new Date(t),h=h2(d.getHours()*60+d.getMinutes()),s_=(dia?d:diaV(d)).toDateString();return s_===hoje()?`hoje, ${h}`:s_===emDias(-1).toDateString()?`ontem, ${h}`:dataCurta(isoDe(d))};
-function mostraIdeia(x,dep=()=>casa(),volta){const id=nova(),tira=()=>{est.ideias=est.ideias.filter(y=>y.id!==x.id);guarda()};palavras=[];bolhas=[];cara('leve','feliz');olha(.3,-.6);cena(id,{titulo:/[.!?]$/.test(x.t)?x.t:x.t+'.',dito:`Tu guardou ${quandoFoi(x.em)}.`,precisa:true,volta,semVolta:!volta,pri:['Já fiz',()=>{tira();S.salva();registra(x.t);dep()}],sec:['Agora não, depois',()=>quandoDevolvo(q=>{x.q=q;x.ate=quandoVolta(q);guarda();dep()},()=>mostraIdeia(x,dep,volta))],links:[['Não quero mais',()=>{tira();dep()}]],r:112,corpo:{...LIMPA,luzR:1100}})}
+function mostraIdeia(x,dep=()=>casa(),volta){const id=nova(),tira=()=>{est.ideias=est.ideias.filter(y=>y.id!==x.id);guarda()};palavras=[];bolhas=[];cara('leve','feliz');olha(.3,-.6);cena(id,{titulo:/[.!?]$/.test(x.t)?x.t:x.t+'.',dito:`Tu guardou ${quandoFoi(x.em)}.`,precisa:true,volta,semVolta:!volta,pri:['Já fiz',()=>{tira();S.salva();registra(x.t);dep()}],sec:['Agora não, depois',()=>quandoDevolvo(q=>{x.q=q;x.ate=quandoVolta(q);guarda();dep()},()=>mostraIdeia(x,dep,volta))],links:[['Não quero mais',()=>{tira();dep()}],...(x.x?[['Ver tudo',()=>verTexto(x,()=>mostraIdeia(x,dep,volta))]]:[])],r:112,corpo:{...LIMPA,luzR:1100}})}
 function quandoDevolvo(f,volta){const id=nova();cara('leve');cena(id,{titulo:'E quando eu devolvo?',tags:['saida','amanha','abrir','solta'].map(q=>[VOLTA_EM[q][0],()=>f(q)]),volta,r:112,corpo:{...LIMPA,luzR:1100}})}
 function ideias(pg=0){const id=nova(),L=[...est.ideias].reverse(),n=L.length;raiz=null;cara(n?'feliz':'dorme');olha(0,-.3);cena(id,{titulo:n?`Guardei ${n}.`:'Nada guardado.',t:66,dito:n?'Toca pra abrir.':'',precisa:true,volta:()=>pg?ideias(pg-1):meuDia(),linhas:L.slice(pg*5,pg*5+5).map(x=>[x.t,VOLTA_EM[x.q][2],()=>mostraIdeia(x,()=>ideias(),()=>ideias(pg))]),pri:['Guarda mais uma',()=>inicia('esquecer','bolso')],sec:n>pg*5+5?['Ver mais',()=>ideias(pg+1)]:null,r:84,corpo:{...LIMPA,luzR:1100}})}
 function devolvePensamento(){const q=faltaEsq('chegar');if(q.length)return lembra(q,devolvePensamento,'chegar');const x=est.ideias.find(i=>i.q==='chegar');x?mostraIdeia(x,segue):segue()}
@@ -1262,7 +1268,7 @@ const rolouVencida=()=>!real&&!sim?est.rola.find(x=>x.em<=Date.now()):null;
 function deixei(){const id=nova(),g=v=>{$('txt').blur();v=v[0].toUpperCase()+v.slice(1);quantoRola(v,(ROLA.find(x=>x[0]===v)||[0,20])[1])};cara('leve','feliz');olha(.2,-.5);cena(id,{titulo:'O que ficou rolando?',t:58,campo:'Escreve ou toca',max:24,envia:g,tags:ROLA.map(x=>[x[0],()=>g(x[0])]),r:104,corpo:{...LIMPA,luzR:1100}})}
 function quantoRola(n,min){const id=nova();cara('leve');olha(0,-.5);S.toque();const L=[...new Set([min,...TROLA])].sort((a,b)=>a-b),k=L.indexOf(min);cena(id,{titulo:'Te chamo em quanto?',t:58,dito:`${n}.`,precisa:true,volta:deixei,tags:L.slice(Math.max(0,Math.min(k-2,L.length-5)),Math.max(5,k+3)).map(m=>[m<60?`${m} min`:m===60?'1 hora':'1h30',()=>rolando(n,m),m===min?true:undefined]),...TELA(110)})}
 function rolando(n,m){const id=nova(),x={id:Date.now(),n,em:Date.now()+m*6e4};est.rola=[...est.rola.filter(y=>y.n!==n),x].slice(-4);aquece(.04);S.salva();vibra(16);solta(10);cara('feliz');cena(id,{nome:'rolando',titulo:'Pode esquecer.',t:70,dito:`Eu lembro ${h2(agoraMin()+m)}. ${foraDaqui()?'Pode bloquear.':'Deixa esta tela aberta.'}`,precisa:true,semVolta:true,pri:['Valeu',()=>casa()],...TELA(124)})}
-const foraDaqui=()=>NAT?!!NAT.iphone:typeof avisando==='function'&&avisando();
+const foraDaqui=()=>NAT?true:typeof avisando==='function'&&avisando();
 function rolou(x){const id=nova(),dica=x.n==='Cochilo'?'Acabou. Levanta devagar.':(ROLA.find(y=>y[0]===x.n)||[])[2]||'Tu deixou rolando.';etapa='rolou';palavras=[];bolhas=[];S.acende();vibra([40,60,40]);tw('fogo',.8,240);setTimeout(()=>tw('fogo',0,700,meio),500);cara('aperta');olha(0,-.2);cena(id,{nome:'rolou',titulo:`${x.n}.`,t:68,dito:dica,precisa:true,semVolta:true,pri:['Tô indo',()=>rolouFim(x)],sec:x.mais?['Já era, depois vejo',()=>{est.rola=est.rola.filter(y=>y.id!==x.id);guarda();casa()}]:['Mais 5',()=>{est.rola=est.rola.map(y=>y.id===x.id?{...y,mais:1,em:Date.now()+3e5}:y);guarda();casa()}],...TELA(122)})}
 function rolouFim(x){est.rola=est.rola.filter(y=>y.id!==x.id);if(x.n==='Cochilo'){guarda();return casa()}registra(x.n);guarda();trava='esquecer';fecha('Salvou.',d('A roupa agradece. O fogão também.','Um a menos na cabeça.','Feito.'))}
 
@@ -1285,6 +1291,10 @@ function maisUma(volta){const k=nova();cara('leve','reta');const g=v=>{$('txt').
 
 let pegos=[];const PE={...FORA,dome:0,onda:0,fogo:0,pulo:0,trem:0,sq:0,rot:0};
 const ALARME={
+pedido(){soFala=true;const V_=est.pedidos.filter(y=>y.em<=Date.now()+6e4).sort((a,b)=>b.em-a.em),x=est.pedidos.find(y=>String(y.id)===rTocou&&y.em<=Date.now()+6e4)||V_[0];x?pedToca(x):casa()},
+agenda(){soFala=true;agendaToca()},
+fala(){fala({so:true})},
+paradas(){NAT&&NAT.verParadas?NAT.verParadas():casa()},
 lembra(){const L=esqAgora();L.length?lembra(L,()=>casa()):casa()},
 rolou(){const x=est.rola.find(y=>y.em<=Date.now()+6e4);x?rolou(x):casa()},
 async acordar(){ceuDe=periodo();const id=nova(),n=usouMais('acordar');palavras=[];bolhas=[];mostra();if(!sim&&P.ced.t!==1){janela(1,true);poe('luzR',0)}else mola({...FORA,ced:1,fogo:0,dome:0,onda:0},60,13);cara('dorme');olha(0,.1);poe('sol',n?.34:.05);tw('sol',n?.56:.5,n?1800:3800,meio);ringue(id);
@@ -1349,6 +1359,7 @@ function meuDia(){
   const L=D.slice(0,x&&x.off?2:3).map(({r,p})=>{const e=estado(r);return[r.lugar,e==='saiu'?r.casa?'comecei':`saí${r.id===h.ult&&sai?' '+h2(sai.m):''}`:e==='fico'?'hoje não':a>p.chegou+30?'passou':`${r.casa?'começa':'porta'} ${h2(p.porta)}`,()=>verSaida(r),e==='saiu'||null]});
   if(x&&x.off)L.push([x.r.lugar,`${quandoE(x)}, ${h2(x.p.porta)}`,()=>verSaida(x.r)]);
   for(const x of est.esquece||(temPonto()?[novoEsq('ponto')]:[]))L.push([x.n,fezEsq(x)||'ainda não',()=>verEsq(x),fezEsq(x)?true:null]);
+  {const P_=[...est.pedidos].sort((p,q)=>p.em-q.em),n=P_.length,ag=agendaDe(1);if(ag.length)L.push(['Agenda',ag.length>1?`${ag.length} hoje`:ag[0].d?ag[0].t:h2(minDo(ag[0].em)),()=>verAgenda()]);if(n)L.push([P_[0].t,quandoPed(P_[0].em),()=>verPed(P_[0])]);if(n>1)L.push(['Mais lembretes',''+(n-1),()=>pedidos()])}
   if(est.ideias.length)L.push(['Guardei',''+est.ideias.length,()=>ideias()]);L.push(['Já fiz hoje',h.log.length?''+h.log.length:'marcar',()=>feito()]);
   const n=new Date();const Q=est.se.map(x=>[x.a[0].toUpperCase()+x.a.slice(1),diaDe().se?'feito':'combinado',()=>verSe(x),diaDe().se?true:null]);L.splice(D.length?Math.min(D.length,3):0,0,...Q.slice(0,2));const fo=emPausa(),le=leve_();cena(id,{nome:'dia',menu:'dia',titulo:fo?est.pausa.m==='viagem'?'Viajando.':'Folga.':le?'Dia pequeno.':D.length||!est.rotas.length?'Hoje':'Dia livre.',t:72,dito:`${DIAG[n.getDay()]}, ${n.getDate()} de ${MES[n.getMonth()].toLowerCase()}.`,precisa:true,linhas:L,pri:faltaLigar()?['Liga meu alarme',alarmes]:['Tenho que ir num lugar',novaSaida],sec:est.rotas.length>1?['Ver todas as saídas',()=>todas()]:faltaLigar()?['Tenho que ir num lugar',novaSaida]:null,links:[[fo||le?'Voltar ao normal':'Hoje tá diferente',fo||le?normal:diferente],['O que eu esqueço',()=>escolheEsq(()=>meuDia())]],...TELA(80)})
 }
@@ -1475,6 +1486,9 @@ function pendente(){
 }
 function mudaRelogio([a,b,ok,bt]){const id=nova();palavras=[];bolhas=[];cara('leve');olha(0,-.4);cena(id,{titulo:a,t:68,dito:b,precisa:true,pri:[bt||'Mudei',()=>{ok();guarda();casa()}],sec:['Agora não, depois',()=>{adiou=true;casa()}],r:112,semVolta:true,corpo:{...LIMPA,luzR:1100}})}
 const CHAMA={
+  dia(){est.pronto?meuDia():abre()},
+  async recebe(){let t='';try{const c=await caches.open('recebido'),r=await c.match('./recebido');if(r){t=await r.text();await c.delete('./recebido')}}catch(e){}t?recebeu(t):lar()},
+  fala(){fala()},
   historia(){HIST.conta(depoisDela)},
   agora(){if(!est.saida)return estreia();const q=naHora(45,-2,true);if(q)return toque(q);if(est.passo!==null||faltaLigar())return ligado();casa()},
   uber(){hj().carro?casa():hj().foi?bateNao(0,false,true):pediuCarro(true)},
@@ -1503,12 +1517,259 @@ function naHora(jan,ini=0,dnv=false){
   for(const off of[0,1])for(const x of doDia(off)){if(estado(x.r,off))continue;for(const q of chama(x)){const df=a-x.p[q]-off*1440;if(df>=ini&&df<=jan&&(dnv||!FORTE.slice(FORTE.indexOf(q)).some(k=>tocou(k+x.r.id)))&&(!m||df<m.df))m={df,q,id:x.r.id}}}
   if(m)foco=m.id;return m&&m.q
 }
-setInterval(()=>{if(NAVEGA.includes(atual)||atual==='rolando'||atual==='brasa'){const r=rolouVencida();if(r)return rolou(r)}if(NAVEGA.includes(atual)){const q=naHora(1);if(q){vel(false);toque(q)}}},5000);
+setInterval(()=>{if(NAVEGA.includes(atual)||atual==='rolando'||atual==='brasa'||atual==='marcou'){const pv=pedVencidos();if(pv.length){vel(false);return pedToca(pv[0])}}if(NAVEGA.includes(atual)||atual==='rolando'||atual==='brasa'){const r=rolouVencida();if(r)return rolou(r)}if(NAVEGA.includes(atual)){const q=naHora(1);if(q){vel(false);toque(q)}}},5000);
+/* <fala> */
+/* entende a frase falada: o quê e quando. sem internet e sem IA. a página, o iPhone e o Android usam este mesmo arquivo.
+   devolve {t, em, outra, aprox, comp, rep, passou}: t = o que é; em = quando toca (ms) ou null; outra = a mesma hora 12h pra lá;
+   aprox = a pessoa não disse a hora; comp = compromisso, precisa avisar antes; rep = dias da semana que repete; passou = a hora já foi */
+function entendeFala(bruto, agora) {
+  var orig = String(bruto || '').replace(/\s+/g, ' ').trim(), ag = new Date(agora || Date.now());
+  var sem = function (s) { return s.split('').map(function (c) { var n = c.normalize ? c.normalize('NFD') : c; return n.charAt(0); }).join('').toLowerCase(); };
+  var U = { um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, onze: 11, doze: 12, treze: 13, quatorze: 14, catorze: 14, quinze: 15, dezesseis: 16, dezessete: 17, dezoito: 18, dezenove: 19 }, D = { vinte: 20, trinta: 30, quarenta: 40, cinquenta: 50 };
+  var un = 'uma?|dois|duas|tres|quatro|cinco|seis|sete|oito|nove', N = '(?:\\d{1,3}|(?:vinte|trinta|quarenta|cinquenta)(?: e (?:' + un + '))?|dezesseis|dezessete|dezoito|dezenove|quatorze|catorze|quinze|treze|doze|onze|dez|' + un + ')';
+  var num = function (s) { if (/^\d/.test(s)) return +s; var p = s.split(' e '); return p.reduce(function (a, x) { return a + (U[x] || D[x] || 0); }, 0); };
+  /* cada achado sai do texto; o resto é o que ela precisa fazer */
+  var txt = orig, tira = function (re) { var m = re.exec(sem(txt)); if (!m) return null; m.bruto = txt.slice(m.index, m.index + m[0].length); txt = (txt.slice(0, m.index) + ' ' + txt.slice(m.index + m[0].length)).replace(/\s+/g, ' '); return m; };
+  var B = '(?:^|[\\s,.;(])', F = '(?=$|[\\s,.;!?)])', rx = function (s) { return new RegExp(B + s + F); };
+  var dia = null, h = null, mi = 0, per = '', cheia = false, em = null, aprox = false, rep = null, m, hoje = false;
+  var meiaNoite = function (n) { var d = new Date(ag); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
+
+  /* daqui a 20 minutos, em meia hora, dentro de duas horas e meia */
+  if ((m = tira(rx('(?:daqui(?: a| ha)?|dentro de|em|d?aqui) (?:uns |umas |mais )?(?:(meia hora)|(' + N + ') ?(horas?|h)(?: e (meia|' + N + ')(?: ?min(?:utos?)?)?)?|(' + N + ') ?min(?:uto)?s?)')))) {
+    var x = m[1] ? 30 : m[5] ? num(m[5]) : num(m[2]) * 60 + (m[4] ? m[4] === 'meia' ? 30 : num(m[4]) : 0); em = +ag + x * 6e4;
+  } else if (tira(rx('daqui a pouco(?:quinho)?'))) { em = +ag + 18e5; aprox = true; }
+  if (em === null) {
+    /* repete */
+    var S = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'];
+    if (tira(rx('(?:todo (?:santo )?dia|todos os dias|diariamente)'))) rep = [0, 1, 2, 3, 4, 5, 6];
+    else if (tira(rx('(?:de segunda a sexta|(?:todo )?dias? (?:de semana|utei?s|util))'))) rep = [1, 2, 3, 4, 5];
+    else if ((m = tira(rx('(?:toda|todo|todas as|todos os) (domingo|segunda|terca|quarta|quinta|sexta|sabado)s?(?:[- ]feiras?)?(?: e (domingo|segunda|terca|quarta|quinta|sexta|sabado)s?(?:[- ]feiras?)?)?')))) { rep = [S.indexOf(m[1])]; if (m[2]) rep.push(S.indexOf(m[2])); rep.sort(); }
+    /* que dia */
+    if (tira(rx('depois de amanha'))) dia = meiaNoite(2);
+    else if ((m = tira(rx('amanha( cedo| bem cedo)?')))) { dia = meiaNoite(1); if (m[1]) per = 'cedo'; }
+    else if (tira(rx('hoje'))) { dia = meiaNoite(0); hoje = true; }
+    else if ((m = tira(rx('daqui (?:a )?(' + N + ') (dias?|semanas?)')))) dia = meiaNoite(num(m[1]) * (m[2].charAt(0) === 's' ? 7 : 1));
+    else if (!rep && (m = tira(rx('(?:(?:na|no|nesta|neste|nessa|nesse|essa|esse|esta|este|pra|para|ate|proxima|proximo) )*(domingo|segunda|terca|quarta|quinta|sexta|sabado)(?:[- ]feira)?( que vem| da semana que vem)?')))) {
+      /* "segunda via", "sexta vez": é ordem, não é dia */
+      var i = S.indexOf(m[1]), n = (i - ag.getDay() + 7) % 7; dia = meiaNoite(n || 7); if (m[2] && n && n < 3 && / semana/.test(m[2])) dia = meiaNoite(n + 7);
+      if (/^\s*(?:via|vez|parte|opcao|dose|fase|etapa|tentativa)\b/.test(sem(txt.slice(m.index)))) { txt = orig; dia = null; }
+    } else if ((m = tira(rx('(?:no )?dia (' + N + '|primeiro)(?: de (janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)|/(\\d{1,2}))?'))) || (m = tira(rx('(?:em |no dia )?(\\d{1,2})/(\\d{1,2})(?:/\\d{2,4})?')))) {
+      var MES = ['janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'], q = m[1] === 'primeiro' ? 1 : num(m[1]), me = m[3] ? m[3] - 1 : m[2] ? /^\d/.test(m[2]) ? m[2] - 1 : MES.indexOf(m[2]) : null;
+      if (q > 0 && q < 32) { dia = new Date(ag.getFullYear(), me === null ? ag.getMonth() : me, q); if (dia < meiaNoite(0)) me === null ? dia.setMonth(dia.getMonth() + 1) : dia.setFullYear(dia.getFullYear() + 1); }
+    } else if (tira(rx('(?:na )?semana que vem'))) dia = meiaNoite((8 - ag.getDay()) % 7 || 7);
+
+    /* que horas */
+    var P = '(?: (?:da|de|na|pela|a) (manha|tarde|noite|madrugada))?', AS = '(?:(?:ate |la |so |hoje )?(?:as|a|pelas|umas|das|pras|pra|para as) |por volta d[ae]s? )', pega = function (a, b, c) { h = a; mi = b || 0; if (c) per = c; };
+    if ((m = tira(rx('(?:(?:ao?|no|pro) )?meio[- ]dia( e meia?)?')))) { pega(12, m[1] ? 30 : 0); cheia = true; }
+    else if ((m = tira(rx('(?:(?:a|na|pra) )?meia[- ]noite( e meia)?')))) { pega(24, m[1] ? 30 : 0); cheia = true; }
+    else if ((m = tira(rx('(?:as |a |ha )?(' + N + ') (?:pra|pras|para|para as|pra as) (?:as )?(' + N + ')(?: horas?)?' + P))) && num(m[1]) < 60 && num(m[2]) < 25) { pega(num(m[2]) - 1, 60 - num(m[1]), m[3]); if (h === 0 && !per) h = 12; }
+    else {
+      if (m) { txt = orig; }
+      if ((m = tira(rx('(?:' + AS + ')?(\\d{1,2})(?::|h|hs|hrs)(\\d{2})(?:h|min)?' + P)))) { pega(+m[1], +m[2], m[3]); if (/^0/.test(m[1])) cheia = true; }
+      else if ((m = tira(rx('(?:' + AS + ')?(' + N + ') ?(?:horas?|hs|hrs|h)(?: em ponto)?(?: e (meia|' + N + ')(?: minutos?)?)?' + P + '(?: em ponto)?'))) && num(m[1]) < 25) pega(num(m[1]), m[2] ? m[2] === 'meia' ? 30 : num(m[2]) : 0, m[3]);
+      else {
+        if (m) txt = orig;
+        if ((m = tira(rx(AS + '(' + N + ')(?: em ponto)?(?: e (meia|' + N + '))?' + P + '(?: em ponto)?')))) {
+          /* "as 2 caixas" não é hora: sem crase, só vale com "e meia", "da tarde" ou no fim da frase */
+          var a = num(m[1]), b = m[2] ? m[2] === 'meia' ? 30 : num(m[2]) : 0, craseado = /[\s,.;(]?(?:[àÀ]s?|pelas|umas|volta)\s/i.test(m.bruto), resto = sem(txt.slice(m.index)).trim();
+          if (a > 24 && / e /.test(m[1])) { b = a % 10; a -= b; }
+          if (a > 0 && a < 25 && (craseado || m[2] || m[3] || !resto || /^(?:de|pra|para|que|eu|,|\.)/.test(resto))) pega(a, b, m[3]); else txt = orig;
+        }
+      }
+    }
+    if (h !== null && txt === orig) h = null;
+    /* só o pedaço do dia */
+    if (h === null && !per) {
+      if (tira(rx('(?:na hora do almoco|no almoco)'))) { h = 12; aprox = true; }
+      else if (tira(rx('depois do almoco'))) { h = 13; mi = 30; aprox = true; }
+      else if (tira(rx('(?:no )?(?:fim|final) (?:do dia|da tarde)'))) { h = 18; aprox = true; }
+      else if (tira(rx('antes de (?:dormir|deitar)'))) { h = 22; aprox = true; }
+      else if ((m = tira(rx('(?:de|a|na|pela|da|hoje de|hoje a) (manha|tarde|noite)(?: cedo)?')))) per = m[1];
+      else if (tira(rx('(?:bem )?cedo'))) per = 'cedo';
+    }
+    if (h === null && per) { h = { manha: 9, cedo: 8, tarde: 15, noite: 20, madrugada: 5 }[per]; aprox = true; cheia = true; }
+    if (h === null && (dia || rep)) { h = 9; aprox = true; cheia = true; }
+    if (h !== null) {
+      var amb = false;
+      if (h > 24 || mi > 59) h = null;
+      else {
+        if (h === 24) { h = 0; if (!dia) dia = meiaNoite(1); else dia.setDate(dia.getDate() + 1); cheia = true; }
+        if (per === 'tarde' && h < 12 || per === 'noite' && h < 12 && h > 4) h += 12; else if (per === 'noite' && h === 12) { h = 0; dia = dia || meiaNoite(0); dia.setDate(dia.getDate() + 1); } else if (per === 'madrugada' && h === 12) h = 0;
+        amb = !per && !cheia && !aprox && h > 0 && h < 13 && !(h === 12);
+        var em_ = function (d, x) { var y = new Date(d); y.setHours(x, mi, 0, 0); return +y; }, hj = meiaNoite(0);
+        if (amb && (!dia || +dia === +hj) && !rep) {
+          /* a próxima vez que essa hora aparece no relógio, sem acordar ninguém de madrugada */
+          var L = [em_(hj, h), em_(hj, h + 12)].filter(function (t) { return t > +ag && (new Date(t).getHours() > 5 || ag.getHours() < 5); });
+          em = L.length ? L[0] : dia ? null : em_(meiaNoite(1), h < 6 ? h + 12 : h);
+        } else {
+          if (amb && h < 6) h += 12;
+          var d0 = dia || hj; em = em_(d0, h);
+          if (rep) { for (var k = 0; k < 8; k++) { em = em_(meiaNoite(k), h); if (rep.indexOf(new Date(em).getDay()) >= 0 && em > +ag) break; } }
+          else if (em <= +ag) em = dia ? null : em_(meiaNoite(1), h);
+        }
+      }
+    }
+    var passou = h !== null && em === null;
+    if (em !== null && amb) { var o = new Date(em); o.setHours((o.getHours() + 12) % 24); if (+o <= +ag) o.setDate(o.getDate() + 1); var outra = +o; }
+  }
+  /* o que sobrou é a coisa. tira o chamado, o "me lembra de" e as sobras das pontas */
+  var t = txt.trim().replace(/^(?:(?:e a[ií] |ei |[oô] )?fa[ií]sca[\s,.!]*)?me acord(?:a|e|ar)(?=$|[\s,.])/i, 'Acordar'), corta = function (re) { var x = re.exec(sem(t)); if (x && x[0]) { t = t.slice(x[0].length).trim(); return true; } };
+  for (var g = 0; g < 9; g++) if (!(corta(/^[\s,.;:!?-]+/) || corta(/^(?:e ai |ei |oi |o |ola |ok )?faisca\b[\s,.!]*/) || corta(/^(?:por favor|entao|tipo|assim|olha|cara|mano|ai|e|ah|hum|ta)\b[\s,]+/)
+    || corta(/^(?:(?:tu |voce |vc )?(?:pode |podia |consegue )?(?:me |nos )?(?:lembr(?:a|e|ar|ando)|avis(?:a|e|ar)|cham(?:a|e|ar)|acord(?:a|e|ar) pra|anot(?:a|e|ar)|guard(?:a|e|ar)|marc(?:a|ar) (?:ai|pra mim))|(?:nao )?(?:me )?(?:deixa? )?(?:eu )?(?:nao )?esque(?:cer|ca|ce)|(?:coloca|bota|poe|cria) (?:um |uma )?(?:lembrete|alarme|aviso)|lembrete|alarme)\b(?: ?(?:ai|isso|isto|pra mim|para mim|mim))?[\s,:]*(?:(?:de|que|pra|para|do|da|a)\b)?[\s,]*/)
+    || corta(/^(?:que )?(?:eu )?(?:tenho|preciso|vou|quero|devo|tem)\b(?: (?:que|de|ter|uma?))*\s+/) || corta(/^(?:de|que|pra|para|a|as)\s+(?=[a-z]+[aeio]r\b)/))) break;
+  for (g = 0; g < 6; g++) { var z = /(?:[\s,.;:!?-]+|\s(?:de|que|pra|para|as|a|e|no|na|em|do|da|ate|por favor|ta|ok|valeu|obrigad[oa]|la pelas|e|ai|e as))$/.exec(' ' + sem(t)); if (!z) break; t = t.slice(0, Math.max(0, z.index - 1)).trim(); }
+  t = t.replace(/^(?:às?|as)\s+$/i, '').replace(/\s+([,.;!?])/g, '$1').replace(/^[eé]\s+(?=(?:para|pra)\b)/i, '');
+  if (t) t = t.charAt(0).toUpperCase() + t.slice(1);
+  var pede = /\b(?:lembr|avis|cham|acord)\w*/.test(sem(orig).split(/\bque\b/)[0]) && !/\blembr\w* (?:que|d[ao])\b/.test(sem(orig));
+  return { t: t.slice(0, 80), em: em, outra: outra || null, aprox: aprox, comp: em !== null && !aprox && !pede && /\b(?:reuniao|consulta|medic[oa]|dentista|terapia|psicolog[oa]|aula|prova|entrevista|voo|exame|compromisso|encontro|audiencia|festa|culto|missa|cinema|show|call|embarque)\b/.test(sem(t)), rep: rep, passou: !!passou };
+}
+/* pra quem falou sem abrir o app: quando toca, o que é, e a frase que ela responde */
+function resumeFala(bruto, agora) {
+  var ag = +(agora || Date.now()), r = entendeFala(bruto, ag), em = r.em === null ? null : Math.ceil(r.em / 6e4) * 6e4, ev = null, p = function (n) { return (n < 10 ? '0' : '') + n; };
+  if (em !== null && r.comp) { ev = em; for (var i = 0, L = [60, 30, 10]; i < 3; i++) if (ev - L[i] * 6e4 > ag + 6e4) { em = ev - L[i] * 6e4; break; } }
+  var q = function (t) { var d = new Date(t), h = 'às ' + d.getHours() + ':' + p(d.getMinutes()), a = new Date(t), b = new Date(ag); a.setHours(12, 0, 0, 0); b.setHours(12, 0, 0, 0); var n = Math.round((a - b) / 864e5);
+    return n === 0 ? h : (n === 1 ? 'amanhã' : n < 7 ? ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'][d.getDay()] : 'dia ' + d.getDate() + '/' + (d.getMonth() + 1)) + ' ' + h; };
+  var t = r.t || (em === null ? '' : 'Tu me pediu uma coisa'), f = /[.!?…]$/.test(t) ? t : t + '.', dt = em === null ? null : new Date(em);
+  return { t: t, em: em, ev: ev, rep: r.rep, h: dt ? dt.getHours() : 0, m: dt ? dt.getMinutes() : 0, diz: !t ? 'Não peguei. Fala de novo?' : em === null ? 'Guardei. ' + f + (r.passou ? ' Mas essa hora já foi.' : '') : 'Te chamo ' + q(em) + '. ' + f };
+}
+/* ---------- falar com a Faísca: um toque, uma frase, e ela chama na hora ---------- */
+const RECW=window.SpeechRecognition||window.webkitSpeechRecognition,ouveN=()=>!!(NAT&&NAT.ouvir),podeOuvir=()=>ouveN()||!!RECW&&!NAT;
+/* quem ainda não se apresentou volta pro começo, não pra casa */
+/* e quem veio pela tela bloqueada volta pra ela, sem mostrar o resto */
+const lar=()=>{const so=soFala;soFala=false;fechando_=so;est.pronto?casa():abre();fechando_=false;if(so&&NAT&&NAT.fechar)NAT.fechar()},podeTocar=()=>!NAT||!NAT.pode||!!NAT.pode();
+let livreX=null,ouvindo=-1,ouvido='',recW=null,depFala=null,soFala=false,AGE=[],rTocou='';
+const minDo=t=>{const d=new Date(t);return d.getHours()*60+d.getMinutes()},noMin=t=>Math.ceil(t/6e4)*6e4;
+const quandoPed=(t,junto)=>{const d=new Date(t),h=h2(minDo(t)),n=Math.round((new Date(d).setHours(12,0,0,0)-new Date().setHours(12,0,0,0))/864e5);return n===0?h:`${n===1?'amanhã':n>1&&n<7?DIAG[d.getDay()].toLowerCase():dataCurta(isoDe(d))}${junto?' às':','} ${h}`};
+const Mai=s=>s[0].toUpperCase()+s.slice(1),ponto_=s=>/[.!?…]$/.test(s)?s:s+'.';
+/* repete: a próxima vez que cai num dos dias */
+const proxRep=(rep,m,de=Date.now())=>{for(let i=0;i<9;i++){const d=new Date(de);d.setHours(0,0,0,0);d.setDate(d.getDate()+i);d.setMinutes(m);if(rep.includes(d.getDay())&&+d>de)return+d}return de+864e5};
+
+/* ----- ouvir ----- */
+function fala(o={}){
+  if(!podeOuvir())return escreveFala('',o);
+  const id=nova(),v=o.volta||lar;ouvindo=id;ouvido='';depFala=o.dep||null;soFala=!!o.so;raiz=null;palavras=[];bolhas=[];cara('feliz','aperta');olha(0,-.3);vibra(18);
+  cena(id,{nome:'fala',titulo:o.t||'Fala.',t:o.t?60:88,dito:o.di||'“Me lembra às 18h de…”',precisa:true,semVolta:soFala,volta:()=>{paraDeOuvir();v()},pri:['Pronto',()=>{const x=ouvido;if(x){paraDeOuvir();ouviu(x)}else if(ouveN())NAT.paraOuvir();else paraDeOuvir(naoPeguei)}],sec:['Prefiro escrever',()=>{paraDeOuvir();escreveFala('',o)}],...TELA(132)});
+  if(ouveN())NAT.ouvir();else ouveW(id)
+}
+function paraDeOuvir(f){ouvindo=-1;if(recW){const r=recW;recW=null;try{r.onend=r.onresult=r.onerror=null;r.abort()}catch(e){}}if(ouveN()){try{NAT.calarOuvido()}catch(e){}}if(f)f()}
+/* no navegador quem transcreve é ele. no aplicativo é o próprio celular */
+function ouveW(id){
+  let r;try{r=recW=new RECW();r.lang='pt-BR';r.interimResults=true;r.maxAlternatives=1;r.continuous=false;
+    r.onresult=e=>{let t='';for(const x of e.results)t+=x[0].transcript;faiscaOuve('parcial',t)};r.onend=()=>{if(ouvindo===id){recW=null;faiscaOuve(ouvido?'fim':'erro',ouvido||'nada')}};
+    r.onerror=e=>{if(ouvindo!==id||e.error==='aborted')return;recW=null;r.onend=null;faiscaOuve('erro',e.error==='not-allowed'&&window===top?'negado':e.error==='no-speech'?'nada':'semvoz')};r.start()
+  }catch(e){recW=null;setTimeout(()=>{if(ouvindo===id)faiscaOuve('erro','semvoz')},300)}
+}
+window.faiscaOuve=(q,v)=>{
+  if(ouvindo!==vez)return;
+  if(q==='nivel'){if(!parado()){P.sq.d-=clamp(+v,0,1)*2.4;poe('halo',Math.max(V('halo')*.8,clamp(+v,0,1)*.7))}return}
+  if(q==='parcial'){if(v&&v.trim()){ouvido=v.trim();const t=ouvido.length>64?'…'+ouvido.slice(-62):ouvido;titulo(t,t.length<20?64:t.length<40?50:42);$('dito').hidden=true}return}
+  if(q==='fim'){const t=(v||ouvido).trim();ouvindo=-1;return t?ouviu(t):naoPeguei()}
+  ouvindo=-1;v==='negado'?semOuvido():v==='nada'?naoPeguei():escreveFala('Toca no microfone do teclado e fala.')
+};
+function naoPeguei(){const id=nova(),dep=depFala,o={so:soFala,dep};cara('leve','reta');olha(0,-.3);cena(id,{nome:'metodo',titulo:'Não peguei.',t:72,precisa:true,semVolta:soFala,pri:['Falo de novo',()=>fala(o)],sec:['Prefiro escrever',()=>escreveFala('',o)],...TELA(118)})}
+function semOuvido(){const id=nova();cara('leve');olha(0,-.3);cena(id,{titulo:'Ainda não posso te ouvir.',t:58,dito:NAT?'Libera o microfone nos Ajustes.':'Libera o microfone no navegador.',precisa:true,pri:NAT&&NAT.ajustes?['Me leva lá',()=>NAT.ajustes()]:['Escrevo mesmo',()=>escreveFala()],sec:NAT&&NAT.ajustes?['Escrevo mesmo',()=>escreveFala()]:null,...TELA(112)})}
+function escreveFala(di='',o={}){const id=nova();ouvindo=-1;depFala=o.dep||null;raiz=null;cara('leve');olha(.2,-.6);cena(id,{titulo:o.t||'Escreve que eu lembro.',t:58,dito:di,precisa:true,campo:o.dep?'Amanhã às 9':'Às 18h comprar pão',max:120,envia:v=>{$('txt').blur();ouviu(v)},pri:['Guarda pra mim',envia],sec:podeOuvir()&&!di?['Prefiro falar',()=>fala(o)]:null,volta:o.volta||lar,...TELA(108)})}
+
+/* ----- entender e guardar. guarda antes de perguntar: se a pessoa bloquear no meio, nada se perde ----- */
+function poePed(x){const y={id:Date.now()+Math.floor(Math.random()*900),t:x.t||'Tu me pediu uma coisa',em:noMin(x.em),rep:x.rep||null,m:minDo(noMin(x.em)),mais:0,via:x.via||'voz',ev:x.ev||null,x:x.x||'',ref:x.ref||''};est.pedidos=[...est.pedidos,y].slice(-60);aquece(.04);guarda();return y}
+const tiraPed=x=>{est.pedidos=est.pedidos.filter(y=>y.id!==x.id);guarda()},poeHora=(x,em)=>{const y=est.pedidos.find(z=>z.id===x.id)||x;y.em=noMin(em);y.m=minDo(y.em);y.mais=0;if(!est.pedidos.includes(y))est.pedidos.push(y);guarda();return y};
+function ouviu(txt,via='voz'){
+  ouvindo=-1;const dep=depFala,r=entendeFala(txt,Date.now());depFala=null;if(dep)return dep(r);
+  if(!r.t&&r.em===null)return naoPeguei();
+  if(r.em===null){const i=soIdeia(r.t,'',via);return quandoLembro(i,r.passou?'Essa hora já foi. Quando?':'Quando eu te lembro?')}
+  if(r.comp){const a=[60,30,10].find(m=>r.em-m*6e4>Date.now()+6e4)||0,x=poePed({...r,via,ev:r.em,em:r.em-a*6e4});return antesDe(x)}
+  const x=poePed({...r,via});r.t?marcou(x,r):praQue(x,r)
+}
+/* sem hora: fica guardado do mesmo jeito */
+function soIdeia(t,x,via){guardaIdeia(t,'solta');const i=est.ideias.at(-1);if(x)i.x=x;i.via=via;guarda();return i}
+const viraPed=(i,em,ev)=>{est.ideias=est.ideias.filter(y=>y.id!==i.id);return i.em_||est.pedidos.some(y=>y.id===i.id)?poeHora(i,em):poePed({t:i.t,x:i.x,via:i.via,em,ev})};
+function marcou(x,r={}){
+  const id=nova(),so=soFala;if(!podeTocar()){livreX=[id,x,r];cara('leve');olha(0,-.3);raiz=null;return cena(id,{nome:'marcou',titulo:`${Mai(quandoPed(x.em))}. Me deixa tocar?`,t:54,dito:ponto_(x.t),precisa:true,semVolta:true,pri:['Pode tocar',()=>NAT.permissoes()],sec:['Agora não, só guarda',lar],...TELA(112)})}
+  S.salva();vibra([16,50,16]);solta(12);cara('feliz');olha(0,-.3);raiz=null;
+  cena(id,{nome:'marcou',titulo:ponto_(Mai(quandoPed(x.em))),t:x.em-Date.now()>864e5?56:80,dito:`${ponto_(x.t)} ${x.rep?x.rep.length===7?'Todo dia.':'Toda semana.':foraDaqui()?'Pode esquecer.':'Te mostro quando tu abrir.'}`,precisa:true,semVolta:true,pri:['Valeu',lar],sec:['Trocar',()=>{if(so&&NAT&&NAT.destranca)NAT.destranca();verPed(x,lar)}],links:r.outra?[[`Era ${x.rep?h2(minDo(r.outra)):quandoPed(r.outra)}`,()=>marcou(poeHora(x,r.outra))]]:r.aprox?[['Outra hora',()=>quandoLembro(x)]]:null,...TELA(124)});
+  /* veio da tela bloqueada: some sozinha */
+  if(so&&NAT&&NAT.fechar)setTimeout(()=>{if(id===vez)lar()},6000)
+}
+function praQue(x,r){const id=nova();cara('leve','feliz');olha(0,-.4);const g=v=>{$('txt').blur();x.t=Mai(v);guarda();marcou(x,r)};cena(id,{titulo:`${Mai(quandoPed(x.em))}. Pra quê?`,t:58,campo:'Escreve ou toca',envia:g,tags:['Sair','Ligar pra alguém','Tomar o remédio'].map(v=>[v,()=>g(v)]),sec:['Só me chama',()=>marcou(x,r)],semVolta:true,...TELA(104)})}
+function antesDe(x){const id=nova(),ev=x.ev;S.toque();cara('leve','feliz');olha(0,-.3);cena(id,{titulo:`${Mai(quandoPed(ev))}. Te chamo antes?`,t:54,dito:ponto_(x.t),precisa:true,semVolta:true,tags:[[60,'1 hora antes'],[30,'30 min antes'],[10,'10 min antes'],[0,'Na hora']].filter(([m])=>ev-m*6e4>Date.now()+6e4).map(([m,n])=>[n,()=>marcou(poeHora(x,ev-m*6e4)),ev-m*6e4===x.em||undefined]),...TELA(104)})}
+/* quando: a primeira opção é a hora que veio escrita na mensagem */
+function quandoLembro(x,tit='Quando eu te lembro?',dica){
+  const id=nova(),a=agoraMin(),noDia=(n,m)=>{const d=emDias(n);d.setHours(0,0,0,0);d.setMinutes(m);return+d},T_=[[dica&&Mai(quandoPed(dica)),dica],['Daqui 1 hora',Date.now()+36e5],[a<1080?'Hoje à noite':'',noDia(0,1200)],['Amanhã cedo',noDia(1,Math.max(480,Math.min(600,est.cedo*60||540)))]].filter(y=>y[0]),ja=est.pedidos.some(y=>y.id===x.id);
+  cara('leve');olha(0,-.4);raiz=null;cena(id,{titulo:tit,t:56,dito:ponto_(x.t),precisa:true,semVolta:!ja,volta:()=>verPed(x,lar),tags:[...T_.map(([n,t])=>[n,()=>marcou(viraPed(x,t))]),['Outra hora',()=>horaPed(x)]],links:podeOuvir()?[['Falo a hora',()=>fala({t:'Que horas?',di:'“Amanhã às nove.”',volta:()=>quandoLembro(x),dep:r=>r.em?marcou(viraPed(x,r.em),r):quandoLembro(x,'Não peguei a hora.')})]]:null,sec:ja?null:['Só guarda',()=>{S.engole();lar()}],...TELA(100)})
+}
+function horaPed(x){const id=nova();let v=Math.ceil((agoraMin()+30)/15)*15%1440,o=0;cara('leve');olha(0,-.3);const em=()=>{const d=emDias(o);d.setHours(0,0,0,0);d.setMinutes(v);return+d};cena(id,{titulo:'Que horas?',t:72,volta:()=>quandoLembro(x),nums:[{r:'Dia',v:0,f:n=>n<2?['hoje','amanhã'][n]:dataCurta(isoDe(emDias(n))),p:1,min:0,max:60,s:n=>o=n},{r:'Hora',v,f:h2,p:15,min:0,max:1425,s:m=>v=m}],pri:['Nessa hora',()=>em()>Date.now()?marcou(viraPed(x,em())):troca('Essa hora já foi.')],...TELA(96)})}
+function verPed(x,volta=meuDia){const id=nova();cara('leve');olha(0,-.3);raiz=null;cena(id,{titulo:ponto_(x.t),t:x.t.length<18?68:50,dito:x.ev?`É ${quandoPed(x.ev,1)}.`:x.rep?x.rep.length===7?'Todo dia.':Mai(x.rep.map(n=>DIAG[n].toLowerCase()).join(', '))+'.':'',precisa:true,volta,linhas:[['Te chamo',quandoPed(x.em),()=>x.ev?antesDe(x):quandoLembro(x)]],pri:['Já fiz',()=>{registra(x.t);x.rep?poeHora(x,proxRep(x.rep,x.m,Math.max(Date.now(),x.em))):tiraPed(x);S.salva();solta(12);volta()}],sec:['Não precisa mais',()=>{tiraPed(x);S.engole();volta()}],links:x.x?[['Ver tudo',()=>verTexto(x,()=>verPed(x,volta))]]:null,...TELA(96)})}
+function verTexto(x,volta){const id=nova();cena(id,{titulo:'Veio assim:',t:44,folha:x.x,volta,pri:['Tá',volta]})}
+function pedidos(pg=0,volta=meuDia){const id=nova(),L=[...est.pedidos].sort((a,b)=>a.em-b.em);raiz=null;cara(L.length?'feliz':'dorme');olha(0,-.3);cena(id,{titulo:L.length?'Eu te lembro.':'Nada marcado.',t:62,volta:()=>pg?pedidos(pg-1,volta):volta(),linhas:L.slice(pg*5,pg*5+5).map(x=>[x.t,quandoPed(x.em),()=>verPed(x,()=>pedidos(pg,volta))]),pri:[podeOuvir()?'Fala mais uma':'Mais uma',()=>fala()],sec:L.length>pg*5+5?['Ver mais',()=>pedidos(pg+1,volta)]:null,...TELA(84)})}
+
+/* ----- na hora ----- */
+const pedVencidos=()=>real||sim?[]:est.pedidos.filter(x=>x.em<=Date.now()).sort((a,b)=>b.em-a.em);
+const cala_=()=>{try{NAT&&NAT.parar()}catch(e){}};
+function pedFeito(){const id=nova();cara('feliz');olha(0,-.4);cena(id,{nome:'marcou',titulo:'Feito.',t:84,dito:d('Um a menos na cabeça.','Uma coisa a menos.','Um a menos.'),precisa:true,semVolta:true,pri:['Valeu',lar],...TELA(132)});if(soFala&&NAT&&NAT.fechar)setTimeout(()=>{if(id===vez)lar()},5000)}
+function pedToca(x,dep){
+  const id=nova(),passou=Date.now()-x.em>18e5;etapa='pedido';raiz=null;palavras=[];bolhas=[];S.acende();vibra([40,60,40]);tw('fogo',.8,240);setTimeout(()=>tw('fogo',0,700,meio),500);cara('aperta');olha(0,-.2);
+  const fim=()=>{cala_();registra(x.t);x.rep?poeHora(x,proxRep(x.rep,x.m)):tiraPed(x);S.salva();solta(14);dep?dep():pedFeito()};
+  cena(id,{nome:'pedido',titulo:ponto_(x.t),t:x.t.length<18?72:x.t.length<40?54:42,dito:x.ev?`É ${quandoPed(x.ev,1)}.`:passou?`Era ${quandoPed(x.em,1)}.`:'Tu me pediu.',precisa:true,semVolta:true,pri:[x.ev&&x.ev>Date.now()?'Tô indo':'Fiz',fim],sec:x.mais||passou?['Agora não, depois',()=>{cala_();quandoLembro(x)}]:['Mais 5',()=>{cala_();const y=est.pedidos.find(z=>z.id===x.id)||x;y.mais=1;y.em=noMin(Date.now()+3e5);guarda();lar()}],links:x.x?[['Ver tudo',()=>{cala_();verTexto(x,()=>pedToca(x,dep))}]]:null,...TELA(122)})
+}
+/* ficou dias sem abrir: uma lista, sem fila de cobrança */
+function pedTras(L){const id=nova();cara('leve','feliz');olha(0,-.3);raiz=null;const R=()=>{const V_=pedVencidos();V_.length?V_.length>2?pedTras(V_):pedToca(V_[0]):lar()};cena(id,{nome:'pedido',titulo:`Guardei ${L.length} pra ti.`,t:60,dito:'Toca no que ainda vale.',precisa:true,semVolta:true,linhas:L.slice(0,5).map(x=>[x.t,quandoPed(x.em),()=>pedToca(x,R)]),pri:['O resto pode ir',()=>{for(const x of L)x.rep?poeHora(x,proxRep(x.rep,x.m)):tiraPed(x);S.engole();lar()}],...TELA(80)})}
+
+/* ----- veio de outro app: compartilhar, Siri, Atalhos ----- */
+/* o que veio de fora: o nome curto e, se cortou, o texto inteiro */
+function resumoDe(txt){const u=txt.match(/https?:\/\/([^\s/]+)\S*/)||[],limpo=txt.replace(/https?:\/\/\S+/g,'').replace(/\s+/g,' ').trim(),t=limpo?limpo.length>46?limpo.slice(0,46).replace(/\s\S*$/,'')+'…':limpo:u[1]?'Link de '+u[1].replace(/^www\./,''):'Uma coisa';return[t,txt!==t?txt.slice(0,800):'']}
+function recebeu(txt,via='compartilhar'){
+  txt=String(txt||'').trim();if(!txt)return lar();
+  const[t,x]=resumoDe(txt),r=entendeFala(txt.replace(/https?:\/\/\S+/g,''),Date.now()),i=soIdeia(t,x,via);S.engole();quandoLembro(i,'Quando eu te lembro?',r.em&&!r.rep?r.em:null)
+}
+window.faiscaRecebe=t=>{sim=false;vel(false);recebeu(t)};
+/* o que entrou sem abrir o app. a conta da hora é a mesma dos dois lados */
+window.faiscaCaixa=j=>{let L=[];try{L=JSON.parse(j)}catch(e){return}const E=real||est,ids=[];
+  for(const c of L){ids.push(c.id);if(E.pedidos.some(y=>y.id===c.id)||E.ideias.some(y=>y.id===c.id))continue;if(c.quando){const[t,x]=resumoDe(c.texto);E.pedidos.push({id:c.id,t,em:c.quando,rep:null,m:minDo(c.quando),mais:0,via:c.via,ev:null,x,ref:''});continue}
+    const r=resumeFala(c.texto,c.em);if(r.em)E.pedidos.push({id:c.id,t:r.t,em:r.em,rep:r.rep,m:r.h*60+r.m,mais:0,via:c.via,ev:r.ev,x:'',ref:''});else E.ideias.push({id:c.id,t:r.t||Mai(c.texto),q:'abrir',em:c.em,ate:Date.now()})}
+  guarda();if(NAT&&NAT.caixaOk)NAT.caixaOk(JSON.stringify(ids))};
+
+/* ----- agenda e lembretes do celular: ficam na memória do app, nunca vão pra nuvem ----- */
+const chE=x=>x.i+'|'+x.em,CNX=()=>est.conex||(est.conex={}),antesE=x=>{const v=est.agx[chE(x)];return v==='nao'?null:typeof v==='number'?v:x.k==='lembrete'?0:CNX().antes??30};
+const agendaDe=n=>{const a=emDias(0).setHours(0,0,0,0),b=emDias(n).setHours(0,0,0,0);return AGE.filter(x=>x.em>=a&&x.em<b&&(x.d||(x.fim||x.em)>Date.now()-9e5)).sort((p,q)=>p.em-q.em)};
+/* no máximo três por dia com som de alarme. o resto é aviso leve */
+function agendaToques(){const C_={};return AGE.filter(x=>!x.d&&antesE(x)!==null).map(x=>({x,t:noMin(x.em-antesE(x)*6e4)})).filter(y=>y.t>Date.now()).sort((a,b)=>a.t-b.t).slice(0,40).map(y=>{const k=isoDe(new Date(y.t));C_[k]=(C_[k]||0)+1;return{...y,forte:C_[k]<4}})}
+window.faiscaAgenda=j=>{try{AGE=JSON.parse(j)}catch(e){return}const vivos=new Set(AGE.map(chE));let mudou=false;for(const k in est.agx)if(+k.split('|').pop()<Date.now()-864e5||AGE.length&&!vivos.has(k)&&+k.split('|').pop()>Date.now()+6e4){delete est.agx[k];mudou=true}if(mudou)guarda();remarca();if(['dia'].includes(atual))meuDia()};
+const remarca=()=>{if(typeof marcaIphone==='function')marcaIphone()};
+function verAgenda(pg=0){const id=nova(),L=agendaDe(7);raiz=null;cara('leve');olha(0,-.3);cena(id,{titulo:L.length?'Tua agenda.':'Semana livre.',t:62,dito:L.length?'Toca pra eu te chamar antes.':'',precisa:true,volta:()=>pg?verAgenda(pg-1):meuDia(),linhas:L.slice(pg*5,pg*5+5).map(x=>[x.t,x.d?quandoPed(x.em).split(',')[0].replace(/^\d.*/,'hoje'):quandoPed(x.em),()=>x.d?0:verEv(x,()=>verAgenda(pg))]),pri:['Voltar pro dia',meuDia],sec:L.length>pg*5+5?['Ver mais',()=>verAgenda(pg+1)]:null,...TELA(80)})}
+function verEv(x,volta){const id=nova(),a=antesE(x),poe=v=>()=>{est.agx[chE(x)]=v;guarda();remarca();S.toque();volta()};cara('leve');olha(0,-.3);cena(id,{titulo:ponto_(x.t),t:x.t.length<18?64:46,dito:`É ${quandoPed(x.em,1)}. Te chamo quando?`,precisa:true,volta,tags:[[60,'1 hora antes'],[30,'30 min antes'],[10,'10 min antes'],[0,'Na hora'],['nao','Não me chama']].map(([v,n])=>[n,poe(v),(v==='nao'?null:v)===a]),...TELA(88)})}
+function agendaToca(){const x=AGE.find(y=>chE(y)===rTocou)||AGE.filter(y=>!y.d&&y.em>Date.now()-9e5).sort((a,b)=>a.em-b.em)[0];if(!x)return lar();const p={id:-1,t:x.t,em:x.em-(antesE(x)||0)*6e4,ev:x.em,rep:null,m:0,mais:0,x:''};const id=nova();etapa='agenda';raiz=null;palavras=[];bolhas=[];S.acende();vibra([40,60,40]);cara('aperta');olha(0,-.2);
+  cena(id,{nome:'pedido',titulo:ponto_(x.t),t:x.t.length<18?72:50,dito:x.em>Date.now()?`É ${quandoPed(x.em,1)}. Faltam ${durou(Math.max(1,Math.round((x.em-Date.now())/6e4)))}.`:'É agora.',precisa:true,semVolta:true,pri:['Tô indo',()=>{cala_();lar()}],sec:['Mais 5',()=>{cala_();const y=poePed({...p,em:Date.now()+3e5,via:'agenda'});y.mais=1;guarda();lar()}],...TELA(122)})}
+
+/* ----- mensagem que ficou sem resposta (só Android): ela vê quem e quando. o texto ela não abre ----- */
+window.faiscaParadas=j=>{let L=[];try{L=JSON.parse(j)}catch(e){}sim=false;vel(false);paradas(L)};
+function paradas(L,pg=0){const id=nova();raiz=null;cara('leve','feliz');olha(0,-.3);const ha=t=>{const h=Math.round((Date.now()-t)/36e5);return h<1?'agora há pouco':h<24?`${h} h`:`${Math.round(h/24)} d`};if(!L.length)return cena(id,{titulo:'Ninguém esperando.',t:62,precisa:true,pri:['Boa',()=>lar()],...TELA(118)});
+  cena(id,{titulo:L.length>1?`${L.length} pessoas esperando.`:'Uma pessoa esperando.',t:54,dito:'Toca e responde uma só.',precisa:true,volta:lar,linhas:L.slice(pg*5,pg*5+5).map(x=>[x.quem,`${x.app}, ${ha(x.em)}`,()=>umaParada(x,()=>paradas(L,pg))]),pri:['Agora não',()=>lar()],sec:L.length>pg*5+5?['Ver mais',()=>paradas(L,pg+1)]:null,...TELA(80)})}
+function umaParada(x,volta){const id=nova();cara('leve');olha(0,-.3);cena(id,{titulo:ponto_(x.quem),t:62,dito:`Te escreveu no ${x.app}.`,precisa:true,volta,pri:['Abre a conversa',()=>NAT.abreParada(x.k)],sec:['Me lembra depois',()=>quandoLembro(soIdeia(`Responder ${x.quem}`,'','mensagem'))],links:[['Essa não precisa',()=>{NAT.soltaParada(x.k);S.engole();volta()}]],...TELA(108)})}
+
+/* ----- ligar tudo isso ----- */
+if(NAT&&NAT.pedeAgenda)setTimeout(()=>{const c=(real||est).conex;if(c&&(c.agenda||c.lembretes))NAT.pedeAgenda(JSON.stringify(c));},1200);
+function conexoes(){
+  const id=nova(),c=CNX(),L=[];raiz=null;cara('feliz');olha(0,-.3);
+  if(NAT&&NAT.ouvir)L.push(['Botão na tela bloqueada',comoBotao]);L.push(['Falar agora',()=>fala({volta:conexoes})]);
+  if(NAT&&NAT.pedeAgenda)L.push(['Minha agenda',()=>ligaAg('agenda'),!!c.agenda]);if(NAT&&NAT.pedeAgenda&&IOS)L.push(['Meus lembretes',()=>ligaAg('lembretes'),!!c.lembretes]);if(NAT&&NAT.pedeParadas)L.push(['Mensagem sem resposta',ligaPar,!!c.paradas]);
+  cena(id,{titulo:'Falar e conectar',t:58,precisa:true,volta:ajustes,tags:L,...TELA(100)})
+}
+let pedindoC='';
+function ligaAg(q){const c=CNX();if(c[q]){c[q]=0;guarda();S.engole();NAT.pedeAgenda(JSON.stringify(c));return conexoes()}pedindoC=q;const id=nova();cara('leve');olha(0,-.3);cena(id,{titulo:q==='agenda'?'Posso ver tua agenda?':'Posso ver teus lembretes?',t:58,dito:q==='agenda'?'Pra te chamar antes. Não sai do celular.':'Pra tocar de verdade. Não sai do celular.',precisa:true,volta:conexoes,pri:['Pode',()=>{c[q]=1;guarda();NAT.pedeAgenda(JSON.stringify(c))}],sec:['Agora não',conexoes],...TELA(108)})}
+window.faiscaConexao=(q,ok)=>{if(q!==pedindoC)return;pedindoC='';const c=CNX();if(!ok){c[q]=0;guarda();const id=nova();cara('leve');return cena(id,{titulo:'Tá fechado pra mim.',t:60,dito:'Libera nos Ajustes do celular.',precisa:true,volta:conexoes,pri:NAT.ajustes?['Me leva lá',()=>NAT.ajustes()]:null,sec:['Deixa assim',conexoes],...TELA(108)})}
+  if(q!=='agenda'){S.salva();return conexoes()}const id=nova(),g=m=>()=>{c.antes=m;guarda();remarca();S.salva();conexoes()};cara('feliz');cena(id,{titulo:'Te chamo quanto antes?',t:56,dito:'Dá pra trocar em cada um.',precisa:true,semVolta:true,tags:[['1 hora',g(60)],['30 min',g(30)],['10 min',g(10)]],...TELA(108)})};
+function ligaPar(){const c=CNX();if(c.paradas){c.paradas=0;guarda();S.engole();NAT.pedeParadas(false);return conexoes()}const id=nova();cara('leve');olha(0,-.3);cena(id,{titulo:'Te lembro de quem ficou sem resposta?',t:48,dito:'Vejo quem escreveu e quando. O texto eu não abro.',precisa:true,volta:conexoes,pri:['Pode',()=>{c.paradas=1;guarda();NAT.pedeParadas(true);conexoes()}],sec:['Agora não',conexoes],...TELA(104)})}
+function comoBotao(){
+  const id=nova(),passos=(t,L)=>()=>{const k=nova();cara('feliz');cena(k,{titulo:t,t:54,volta:comoBotao,linhas:L.map((x,i)=>[`${i+1}. ${x}`,'']),pri:['Já coloquei',()=>{CNX().botao=1;guarda();S.salva();conexoes()}],...TELA(80)})};cara('leve');olha(0,-.3);CNX().viu=1;guarda();
+  cena(id,{titulo:'Onde fica o botão?',t:58,dito:'Escolhe um. Dá pra ter todos.',precisa:true,volta:conexoes,tags:IOS?[['Na tela bloqueada',passos('Na tela bloqueada',NAT.ios&&NAT.ios<18?['Segura a tela bloqueada','Toca em Personalizar','Toca embaixo do relógio','Põe a Faísca']:['Segura a tela bloqueada','Toca em Personalizar','Tira a lanterna','Põe a Faísca'])],['Na tela de início',passos('Na tela de início',['Segura a tela de início','Editar, Adicionar Widget','Escolhe a Faísca'])],['Pelo fone, com a Siri',passos('Fala assim',['Chama a Siri','“Lembra na Faísca”','Diz o que é e a hora'])]]:[['Na tela bloqueada',()=>{NAT.botao('fixo');CNX().botao=1;guarda();S.salva();botaoFoi()}],['Nos ajustes rápidos',()=>{NAT.botao('rapido')}],['Na tela de início',()=>{NAT.botao('inicio')}]],...TELA(100)})
+}
+function botaoFoi(){const id=nova();cara('feliz');cena(id,{titulo:'Bloqueia e olha.',t:66,dito:'Eu fico ali embaixo. Toca e fala.',precisa:true,volta:comoBotao,pri:['Tá lá',conexoes],...TELA(118)})}
+/* </fala> */
 /* avisos na tela de bloqueio. daqui só sai hora e tipo: nunca nome, lugar, valor ou o que a pessoa escreveu */
 const CARTEIRO='https://faisca-avisos.marllon-costa.workers.dev',avLe=()=>{try{return JSON.parse(localStorage.getItem('faisca-avisos'))||{}}catch(e){return{}}},avPoe=x=>{try{localStorage.setItem('faisca-avisos',JSON.stringify({...avLe(),...x}))}catch(e){}};
 const FRASES={acordar:['O dia começou.','Toca aqui. Eu abro a janela.'],arrumar:['Bora se vestir.','Toca aqui. Eu conto o tempo contigo.'],porta:['Porta.','Toca aqui. Só falta abrir.'],cheguei:['Bate o ponto.','Antes de sentar.'],noite:['Dois minutos?','Pra amanhã ser fácil.'],volta:['Guardei uma coisa tua.','Toca que eu te mostro.'],oi:['Tô aqui.','Toca aqui que a tela abre.']};
 const podeAviso=()=>!!CARTEIRO&&(APP||!APPLE)&&'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window,avisando=()=>podeAviso()&&avLe().on===true&&Notification.permission==='granted';
-const querAviso=()=>APP&&podeAviso()&&est.pronto&&(est.rotas.length>0||est.eu.r.dias==='livre'||esqDe('hora').length>0)&&!avLe().on&&!avLe().nao&&Notification.permission!=='denied'&&!sim&&!real;
+const querAviso=()=>APP&&podeAviso()&&est.pronto&&(est.rotas.length>0||est.eu.r.dias==='livre'||esqDe('hora').length>0||est.pedidos.length>0)&&!avLe().on&&!avLe().nao&&Notification.permission!=='denied'&&!sim&&!real;
 /* minutos contados no dia da pessoa, que vira antes de ela acordar */
 const diaMin=(off,m)=>{const d=emDias(off);d.setHours(0,0,0,0);d.setMinutes(m);return+d},deDiaClaro=t=>{const d=new Date(t),v=viraMin(),k=(d.getHours()*60+d.getMinutes()-v+1440)%1440;if(k>=240&&k<1080)return+d;const u=diaV(d);if(k>=1080)u.setDate(u.getDate()+1);u.setHours(0,0,0,0);u.setMinutes(v+240);return+u};
 function agendaAvisos(){
@@ -1523,11 +1784,13 @@ function agendaAvisos(){
   /* a hora certa do que ela esquece: um aviso por dia, uma semana sem abrir e ele para */
   if(esqDe('hora').length)for(let off=0;off<7;off++)if(off||esqDe('hora').some(x=>!fezEsq(x)&&!(hj().esqP||{})[x.k]))poeA(diaMin(off,horaEsq()),'volta');
   for(const x of est.ideias)if(x.ate&&x.q!=='abrir')poeA(deDiaClaro(x.ate),'volta');for(const x of est.parado)if(x.ate)poeA(deDiaClaro(x.ate),'volta');for(const x of est.rola)poeA(x.em,'volta');
+  /* o que ela pediu falando: hora certa. os que repetem vão uma semana na frente */
+  for(const x of est.pedidos){poeA(noMin(x.em),'volta');if(x.rep)for(let n=0,t=Math.max(x.em,ag);n<7;n++)poeA(t=proxRep(x.rep,x.m,t),'volta')}
   return L.sort((a,b)=>a[0]-b[0]).slice(0,150)
 }
 const frasesDe=()=>{const c=est.rotas.filter(r=>r.casa).length,so=c&&c===est.rotas.length,x={...FRASES};if(c)x.porta=so?['Bora começar.','Toca aqui. Uma coisa pequena.']:['Tá na hora.','Toca aqui. Eu te digo de quê.'];if(est.rola.length)x.volta=est.rola.every(y=>y.n==='Cochilo')?['Acabou o cochilo.','Levanta devagar. Toca aqui.']:['Deixou algo rolando.','Toca aqui. Eu te digo o quê.'];if(!est.rotas.length)x.noite=['Amanhã tem hora?','Toca aqui e me conta.'];else if(esqDe('noite').length)x.noite=['Dois minutos?','Tem coisa que tu esquece. Toca aqui.'];
   /* o que é não sai daqui: o aviso só diz que tem */
-  if(esqDe('sair').length)x.arrumar=['Bora se vestir.','E tem coisa que tu esquece. Toca aqui.'];if(esqDe('chegar').length)x.cheguei=temPonto()?['Bate o ponto.','E tem coisa que tu esquece.']:['Chegou?','Tem coisa que tu esquece. Toca aqui.'];if(esqDe('hora').length)x.volta=['Não esquece.','Toca aqui. Eu te digo o quê.'];return x};
+  if(esqDe('sair').length)x.arrumar=['Bora se vestir.','E tem coisa que tu esquece. Toca aqui.'];if(esqDe('chegar').length)x.cheguei=temPonto()?['Bate o ponto.','E tem coisa que tu esquece.']:['Chegou?','Tem coisa que tu esquece. Toca aqui.'];if(esqDe('hora').length)x.volta=['Não esquece.','Toca aqui. Eu te digo o quê.'];if(est.pedidos.length)x.volta=['Tu me pediu uma coisa.','Toca aqui. Eu te digo o quê.'];return x};
 let avT=0,avUlt='';
 async function entregaAgenda(){
   const a=avLe(),L=agendaAvisos(),j=a.id+JSON.stringify(L);if(j===avUlt)return;
@@ -1595,7 +1858,7 @@ Object.assign(CHAMA,{acordar(){tocaAviso('acordar')},arrumar(){tocaAviso('arruma
 if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{const h=e.data&&e.data.abre;if(typeof h==='string'&&Object.hasOwn(CHAMA,h)){location.hash=h;chamou()}});
 document.addEventListener('visibilitychange',()=>confereAvisos().catch(()=>{}));addEventListener('online',()=>avisaMudou());
 /* portas de entrada para o app nativo */
-window.faiscaToca=q=>{sim=false;relogio=agoraMin();if(q==='ponto')bateOPonto();else if(ALARME[q])toque(q)};
+window.faiscaToca=(q,r)=>{rTocou=String(r||'');sim=false;relogio=agoraMin();if(q==='ponto')bateOPonto();else if(ALARME[q])toque(q)};
 window.faiscaAviso=(app,texto)=>{sim=false;sinal({app,texto})};window.faiscaLeu=leAviso;
 window.faiscaFila=j=>{try{for(const x of JSON.parse(j)){const r=leAviso(x.app,x.texto);if(r&&r.tipo==='gasto'&&r.v)lanca(r.que,r.v,x.app)}}catch(e){}};
 Object.assign(METODO,{
@@ -1613,7 +1876,7 @@ addEventListener('pointermove',e=>{if(!ult||!$('area').classList.contains('esfre
 const larga=()=>{ult=null;if(soltou)soltou(false)};addEventListener('pointerup',larga);addEventListener('pointercancel',larga);
 $('pri').addEventListener('pointerdown',()=>{if(soltou&&!feitoPri)soltou(true)});$('pri').addEventListener('contextmenu',e=>e.preventDefault());
 let presa=false;$('pri').onclick=e=>{if(feitoPri)feitoPri();else if(e.detail===0&&soltou){presa=!presa;soltou(presa)}};$('sec').onclick=()=>feitoSec&&feitoSec();
-const envia=()=>{const v=$('txt').value.trim();if(v&&aoEnviar)aoEnviar(v);else{$('txt').focus();cara('leve','reta')}};$('campo').onsubmit=e=>{e.preventDefault();envia()};
+const envia=()=>{const v=$('txt').value.trim();if(v&&aoEnviar)aoEnviar(v);else{$('txt').focus();cara('leve','reta')}};$('mic').onclick=()=>{S.toque();fala({volta:RAIZ[atual]||casa})};$('campo').onsubmit=e=>{e.preventDefault();envia()};
 $('grande').onclick=e=>{if(atual==='casa'&&grandeF)grandeF(...(e.detail?ponto(e):[]))};$('grande').addEventListener('pointerdown',()=>{if(atual==='casa')P.sq.d+=1.3});
 [...$('menu').children].forEach(b=>b.onclick=()=>{if(atual===b.dataset.m&&b.dataset.m==='casa')return;S.toque();amostra=null;raiz=null;RAIZ[b.dataset.m]()});$('aviso').onclick=()=>avisoF&&avisoF();$('volta').onclick=()=>real?casa():(voltaF||casa)();
 $('som').onclick=()=>{mexeuSom=true;somLigado=!somLigado;$('som').setAttribute('aria-pressed',somLigado);somPoe(somLigado);sessao_();if(somLigado){S.toque();falaTela()}else calaV()};sessao_();$('som').setAttribute('aria-pressed',somLigado);
@@ -2211,7 +2474,7 @@ const depoisDela=()=>est.pronto?ajustes():APPLE&&!APP&&!ficouAqui?instala():abre
 function asHistorias(){const id=nova(),v=(n,s,k)=>[n,s,()=>HIST.conta(asHistorias,'ver',k)];S.toque();cara('feliz');olha(0,-.3);cena(id,{titulo:'Qual história?',t:62,precisa:true,volta:depoisDela,linhas:[v('O arroz','quem esquece','arroz'),v('A reunião','quem viaja','lua'),v('A manhã','quem se atrasa','rua'),v('A louça','quem trava','pia')],r:96,corpo:{...LIMPA,luzR:1100}})}
 /* </historia> */
 /* ícone que volta do fundo não recarrega sozinho: se saiu versão nova, troca, mas nunca em cima de alarme, pergunta ou história */
-const VERSAO_='faisca-6aac57da69';let saiuNova=false;
+const VERSAO_='faisca-a35b3371fe';let saiuNova=false;
 const parada_=()=>!document.hidden&&(NAVEGA.includes(atual)||atual==='pedeaviso')&&atual!=='hist'&&!real&&location.hash.length<2&&!naHora(45);
 async function trocaVersao(){if(!saiuNova)return;for(let i=0;i<12;i++){const k=(await caches.keys()).filter(x=>x!=='faisca-letras'&&x.startsWith('faisca-'));if(k.length===1){if(k[0]===VERSAO_)saiuNova=false;else if(parada_())location.reload();return}await new Promise(r=>setTimeout(r,500))}}
 if('serviceWorker'in navigator&&window.isSecureContext){const sw=navigator.serviceWorker;sw.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(document.hidden)return;r.update().catch(()=>{});trocaVersao().catch(()=>{})})).catch(()=>{});sw.addEventListener('controllerchange',()=>{saiuNova=true;trocaVersao().catch(()=>{})})}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
