@@ -228,7 +228,7 @@ function mola(o,k=120,c=16){for(const n in o){const p=P[n];p.t=o[n];p.k=k;p.c=c;
 function tw(n,b,ms,e=saida){const p=P[n];p.t=b;if(parado()&&!FADE.has(n)){p.v=b;p.d=0;p.w=null}else p.w={a:p.v,b,s:0,ms,e}}
 function ja(o){for(const n in o){const p=P[n];p.v=p.t=o[n];p.d=0;p.w=null}}
 const poe=(n,v)=>{P[n].v=P[n].t=v;P[n].w=null;P[n].d=0};
-let vez=0,Jg=null;const nova=()=>{if(Jg)fechaJ();if(esperaR)voltaRu();calaV();rodando=null;soltou=null;$('area').classList.remove('esfrega');return++vez},espera=(ms,id)=>new Promise(r=>setTimeout(()=>{if(id===vez)r()},ms));
+let vez=0,Jg=null;const nova=()=>{if(Al){paraA();if(FORTE.includes(etapa))respondeu()}if(Jg)fechaJ();if(esperaR)voltaRu();calaV();rodando=null;soltou=null;$('area').classList.remove('esfrega');return++vez},espera=(ms,id)=>new Promise(r=>setTimeout(()=>{if(id===vez)r()},ms));
 
 /* ---------- som ---------- */
 /* viraV: a que horas o dia vira pra essa pessoa. a conta mora em viraMin */
@@ -503,7 +503,7 @@ const TRAVAS={
   chato:{n:'Morro no repetitivo',a:'Que tarefa chata',m:['delega','graca'],diz:'Senha com caractere especial. Morri.',vai(){cara('reta','dorme');olha(-.4,.4);mola({sq:.16},80,13)}}};
 const TRATO={saida:'Te chamo e vou contigo até a porta.',impulso:'Testo se é brasa ou fogo de palha.',passo:'Te dou um passo ridículo de pequeno.',medida:'Meço em música e banho. A hora eu vigio.',bolso:'Guardo no bolso e te devolvo.',pouso:'Te ajudo a pousar sem perder o fio.',espiar:'A gente só espia, eu junto.',despejo:'Tu despeja tudo, eu devolvo uma.',resgate:'Faço um escândalo até tu levantar.',reacende:'Tu esfrega a brasa e o dia volta.',delega:'O banal sai da tua mão.',graca:'Repetido vira jogo.',junto:'Tu faz. Eu fico do lado.',fio:'Tu viaja. Eu seguro o fio.'};
 const PISTAS=[['chato',/chat[oa]|t[eé]di|repet|banal|rotin|burocra|planilha/],['saida',/sair de casa|n[aã]o saio|da porta/],['gasto',/gast|compr|dinheiro|cart[aã]o|uber|ifood|delivery/],['cama',/celular|cama|sof[aá]|tela|rol(o|ar)|levant/],['lua',/mundo da lua|avoad|distra|desatent|viaj|desligad|reuni|\baula/],['cheia',/abas?|cabe[cç]a|mente|pens|ansi|barulho/],['evitar',/vergonha|respond|mensag|boleto|conta|sumi|evit|lig(ar|a[cç])/],['esquecer',/esque|lembr|mem[oó]ria|perd[io] (a|o) (chave|fio)/],['parar',/hiperfoco|n[aã]o paro|parar|jog(o|ar)|vir(o|ar) a noite/],['tempo',/hora|atras|tempo|prazo|esper/],['culpa',/culpa|pregui|errei|erro|fracass|burr/]];
-const ZERO=()=>({esc:[],sei:[],tom:'debochada',troca:{},minha:'',base:'comecar',pronto:false,rotas:[],feitos:{},cap:0,visto:[],livro:[],saidas:[],parado:[],ideias:[],mins:{},tempos:{},uso:[],coisas:[],marcas:[],pontos:[],calou:{},semana:0,cansado:false,hist:false,cedo:5,meta:null,escuta:null,ponto:null,vigia:false,hoje:null,frase:'curta',hora:'numero',voz:false,fala:'sim',insiste:'sim',relogio:null,passo:null,em:0,sinc:0,eu:{r:{},p:[],perfil:'',fim:false,mao:false},comb:[],teste:null,diario:{},se:[],baixo:false,sono:'',dor:'',brasa:null,rola:[],dormir:0,noitinha:null,trocas:{},esquece:null,esqH:null,pedidos:[],conex:{},agx:{},foi:{},pausa:null,pulei:{},fiquei:{},usei:[]});let est=ZERO(),foco=null;const CH='faisca-v4';
+const ZERO=()=>({esc:[],sei:[],tom:'debochada',troca:{},minha:'',base:'comecar',pronto:false,rotas:[],feitos:{},cap:0,visto:[],livro:[],saidas:[],parado:[],ideias:[],mins:{},tempos:{},uso:[],coisas:[],marcas:[],pontos:[],calou:{},semana:0,cansado:false,hist:false,cedo:5,meta:null,escuta:null,ponto:null,vigia:false,hoje:null,frase:'curta',hora:'numero',voz:false,fala:'sim',insiste:'sim',somA:'',relogio:null,passo:null,em:0,sinc:0,eu:{r:{},p:[],perfil:'',fim:false,mao:false},comb:[],teste:null,diario:{},se:[],baixo:false,sono:'',dor:'',brasa:null,rola:[],dormir:0,noitinha:null,trocas:{},esquece:null,esqH:null,pedidos:[],conex:{},agx:{},foi:{},pausa:null,pulei:{},fiquei:{},usei:[]});let est=ZERO(),foco=null;const CH='faisca-v4';
 /* saida é sempre a que está em jogo agora; dias, alarmes e folga moram dentro dela */
 function viva(e){const c=(k,z)=>Object.defineProperty(e,k,{configurable:true,enumerable:false,get:()=>{const r=rota();return r?r[k]:z},set:v=>{const r=rota();if(r)r[k]=v}});c('dias',[1,2,3,4,5]);c('alarmes',{});c('antes',0);c('antesDia',{});Object.defineProperty(e,'saida',{configurable:true,enumerable:false,get:()=>rota()});return e}
 function migra(e){
@@ -1147,7 +1147,53 @@ function portaDes(){
 /* voz de verdade, se a pessoa quiser */
 function diz(t){if(!somLigado||!t||!t.trim())return;try{if(NAT)NAT.fala(t);else{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=1.02;u.pitch=1.15;speechSynthesis.speak(u)}}catch(e){}}
 /* alarme que cresce: começa baixinho */
-function ringue(id){if(NAT||Date.now()-chamado<4000)return;let n=0;(function f(){if(id!==vez||n>40||(est.insiste==='uma'&&n>1))return;if(est.insiste!=='vibra'){const g=Math.min(.26,.05+n*.02)*(est.baixo?.45:1)*(performance.now()<fimV?.3:1);nota(392,0,.5,g);nota(494,.17,.5,g);nota(587,.34,1,g)}vibra([90,60,90]);P.sq.d-=1.8;solta(3,.7);n++;setTimeout(f,1700)})()}
+/* <alarme> */
+/* ---------- o som do alarme: dá pra ouvir desde a primeira nota e cresce até a pessoa responder. feito na hora, sem arquivo ---------- */
+const TOQUES={marimba:'Marimba',sino:'Sino',bip:'Despertador'},qualSom=()=>Object.hasOwn(TOQUES,est.somA)?est.somA:est.eu.r.manha==='surdo'?'bip':'marimba';
+/* uma volta, em qualquer contexto de som: assim dá pra medir. devolve quanto ela dura. n: quantas já foram */
+function voltaA(c,out,t,k,n=0){
+  const nota=(f,em,dur,g,tipo='sine')=>{const o=c.createOscillator(),a=c.createGain(),i=t+em;o.type=tipo;o.frequency.value=f;a.gain.setValueAtTime(.0001,i);a.gain.exponentialRampToValueAtTime(g,i+.007);a.gain.exponentialRampToValueAtTime(.0001,i+dur);o.connect(a);a.connect(out);o.start(i);o.stop(i+dur+.03)};
+  if(k==='bip'){for(let i=0;i<4;i++){const em=i*.16,o=c.createOscillator(),a=c.createGain(),s=t+em;o.type='square';o.frequency.value=988;a.gain.setValueAtTime(0,s);a.gain.linearRampToValueAtTime(.42,s+.006);a.gain.setValueAtTime(.42,s+.085);a.gain.linearRampToValueAtTime(0,s+.1);o.connect(a);a.connect(out);o.start(s);o.stop(s+.12)}return n>12?.95:1.25}
+  if(k==='sino'){const L=n>8?[0,.24,.48,.72,.96]:[0,.3,.6];for(const em of L)for(const[m,g,d]of[[1,.62,1.1],[2,.34,.7],[2.76,.2,.42],[5.4,.06,.14]])nota(740*m,em,d,g);return n>8?1.7:1.9}
+  /* marimba: uma frase que sobe e outra que responde. depois ela anda mais rápido */
+  const p=n>8?.155:.19,F=n%2?[587,784,880,1047,0,880,1047,1175]:[523,659,784,1047,0,784,1047,0];F.forEach((f,i)=>{if(!f)return;const em=i*p;nota(f,em,.6,.62);nota(f*2,em,.26,.2,'triangle');nota(f*3.93,em,.07,.2)});return p*8+(n>8?.12:.3)
+}
+/* mesa de som do alarme: alta, sem estourar e sem agudo que machuca */
+function mesaA(c,dest){const v=c.createGain(),f=c.createBiquadFilter(),k=c.createDynamicsCompressor(),g=c.createGain();v.gain.value=0;f.type='lowpass';f.frequency.value=3600;k.threshold.value=-16;k.ratio.value=5;k.attack.value=.003;k.release.value=.14;g.gain.value=.8;v.connect(f);f.connect(k);k.connect(g);g.connect(dest);return{v,g}}
+/* s: segundos tocando. quem se irrita com barulho tem uma subida mais longa */
+const forcaA=s=>est.baixo?lerp(.22,.75,clamp(s/50)):lerp(.5,1,clamp(s/25));
+var Al=null;
+function paraA(){if(!Al)return;const a=Al;Al=null;clearTimeout(a.h);if(a.v){try{const t=ctx.currentTime;a.v.gain.cancelScheduledValues(t);a.v.gain.setTargetAtTime(0,t,.02)}catch(e){}setTimeout(()=>{try{a.g.disconnect()}catch(e){}},260)}sessao_()}
+/* o alarme de acordar e a prova tocam até com o iPhone no silencioso; os outros respeitam a chavinha */
+const furaMudo=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}};
+function tocaA(id,o){
+  paraA();const a=Al={h:0,v:null,n:0,ini:0,prox:0},t0=performance.now();if(o.fura)furaMudo();
+  (function f(){
+    if(Al!==a)return;if(id!==vez||performance.now()-t0>o.ate||a.n>=(o.voltas||1e9))return paraA();
+    const c=o.calado?null:audio();if(o.gesto)o.gesto(a);
+    /* sem toque na tela o navegador segura o som: ela espera e entra na hora em que ele abrir */
+    if(!o.calado&&!(c&&c.state==='running')){if(a.v)a.v.gain.value=0;a.h=setTimeout(f,300);return}
+    let dura=1.7;if(c){if(!a.v){Object.assign(a,mesaA(c,c.destination));a.ini=a.prox=c.currentTime+.03}
+      const s=a.prox-a.ini,k=s>45&&!est.baixo&&a.n%3===2?'bip':o.som||qualSom();a.prox=Math.max(a.prox,c.currentTime+.02);a.v.gain.setTargetAtTime((o.forca?o.forca(a.n):forcaA(s))*(performance.now()<fimV?.35:1),a.prox,.05);
+      dura=voltaA(c,a.v,a.prox,k,a.n);a.prox+=dura;dura=a.prox-c.currentTime-.12}
+    a.n++;a.h=setTimeout(f,Math.max(60,dura*1e3))
+  })()
+}
+$('som').addEventListener('click',()=>{if(Al&&Al.v&&!somLigado)Al.v.gain.setTargetAtTime(0,ctx.currentTime,.02)});
+/* veioA: tocou no aviso. pelo Atalhos o alarme do iPhone já tocou, e aqui ela só abre */
+var veioA=0;
+function ringue(id){
+  if(NAT||Date.now()-chamado<4000)return;const manha=etapa==='acordar',aviso=Date.now()-veioA<4000;acesa(true);let g=0;
+  tocaA(id,{calado:est.insiste==='vibra',fura:manha,voltas:est.insiste==='uma'?2:0,ate:sim?12e3:manha?3e5:aviso?7e3:6e4,gesto(){if(performance.now()-g<1500)return;g=performance.now();vibra([90,60,90]);P.sq.d-=1.8;solta(3,.7)}})
+}
+/* escolher é ouvir: cada toque na pílula já mostra como é */
+function somAlarme(volta){
+  const id=nova();cara('leve');olha(0,-.4);bolhas=[];palavras=[];
+  const prova=()=>{if(!somLigado)$('som').onclick();P.sq.d-=3;tocaA(id,{som:qualSom(),fura:true,ate:9e3,voltas:4,forca:n=>[.5,.7,.9,1][n]||1})},
+    escolhe=(k,b)=>{est.somA=k;guarda();for(const x of $('tags').children)x.setAttribute('aria-pressed',x===b);prova()},uma=est.insiste==='uma';
+  cena(id,{nome:'soma',titulo:'Qual te acorda?',t:62,dito:uma?'Toca pra ouvir. De manhã, toco uma vez.':'Toca pra ouvir. De manhã, insisto até tu levantar.',precisa:true,volta,tags:Object.entries(TOQUES).map(([k,n])=>[n,(_,b)=>escolhe(k,b),k===qualSom()]),links:[[uma?'Insiste até eu levantar':'Toca uma vez só',()=>{est.insiste=uma?'sim':'uma';guarda();S.toque();somAlarme(volta)}]],pri:['Fica esse',volta],...TELA(108)})
+}
+/* </alarme> */
 
 /* ---------- livro-caixa: tudo que ela percebe vira uma linha ---------- */
 const soma=L=>L.reduce((a,x)=>a+x.v,0),GANHO=['porta','passou'];let amostra=null;
@@ -1321,7 +1367,7 @@ function segue(){
   carteira()
 }
 /* um dia de mentira, numa cópia. ao sair, tudo volta como estava */
-function exemplo(f){if(NAT)return;if(!real){const e=est,r0=rota();real=est;velReal=demo;est=viva({...ZERO(),esc:e.esc.length?[...e.esc]:['saida','comecar','gasto'],tom:e.tom,frase:e.frase,hora:e.hora,voz:e.voz,fala:e.fala,insiste:e.insiste,cap:e.cap,pronto:true,rotas:[{...EX,kit:[...EX.kit],passos:[...EX.passos],...(r0&&!r0.casa?structuredClone(r0):{}),id:1,data:null,ciclo:null,horas:{},acordo:null,custo:true,alarmes:{}}],trocas:{...e.trocas},esquece:e.esquece?structuredClone(e.esquece):[],noitinha:e.noitinha,dormir:e.dormir,mins:{...e.mins},eu:structuredClone(e.eu),comb:[...e.comb],escuta:{carro:true,banco:true,loja:true,ponto:true,mapa:true}});vel(true)}S.toque();f()}
+function exemplo(f){if(NAT)return;if(!real){const e=est,r0=rota();real=est;velReal=demo;est=viva({...ZERO(),esc:e.esc.length?[...e.esc]:['saida','comecar','gasto'],tom:e.tom,frase:e.frase,hora:e.hora,voz:e.voz,fala:e.fala,insiste:e.insiste,somA:e.somA,cap:e.cap,pronto:true,rotas:[{...EX,kit:[...EX.kit],passos:[...EX.passos],...(r0&&!r0.casa?structuredClone(r0):{}),id:1,data:null,ciclo:null,horas:{},acordo:null,custo:true,alarmes:{}}],trocas:{...e.trocas},esquece:e.esquece?structuredClone(e.esquece):[],noitinha:e.noitinha,dormir:e.dormir,mins:{...e.mins},eu:structuredClone(e.eu),comb:[...e.comb],escuta:{carro:true,banco:true,loja:true,ponto:true,mapa:true}});vel(true)}S.toque();f()}
 function verTocar(){exemplo(()=>{sim=true;relogio=0;sonecas={};bloqueio('acordar')})}
 function soneca(q,m=5,di=''){marcaMais(q);if(q==='acordar')anotaDia('son',(diaDe().son||0)+1);if(NAT){NAT.soneca(q,m);return casa()}if(sim)return bloqueio(q,m);const id=nova(),ate=h2(agoraMin()+m),a=q==='acordar',av=avisando();if(av)chamaMais(q,m*6e4);cara('dorme');olha(0,.2);if(P.ced.t===1)tw('sol',a?.22:.66,1600,meio);acesa(true);
   cena(id,{...PRED,nome:'soneca',titulo:`Tá. Mais ${m}.`,t:76,dito:`Te chamo ${ate}. ${av?'Pode bloquear.':'Deixa esta tela aberta.'} ${di}`.trim(),predio:a?1:2,sec:[a?'Mudei de ideia, levantei':'Mudei de ideia',()=>{tiraMais(q);a?levanta():arruma()}]});setTimeout(()=>{if(id===vez){tiraMais(q);relogio=agoraMin();toque(q)}},m*6e4)}
@@ -1491,7 +1537,7 @@ function levar(){
 }
 function alarmes(){
   const s=rota();if(!s)return novaSaida();foco=s.id;const id=nova();let off=0;while(off<90&&!acontece(s,off))off++;const p=plano(s,off<90?off:0),dq=qualDia(s,off),no=APPLE&&!NAT,ja_=est.relogio&&est.relogio.v&&est.relogio.v[s.id],longe=s.data&&off>1;raiz=null;palavras=[];bolhas=[];galeria=false;cara('feliz');olha(0,-.5);if(NAT)ligar(true);const R=repete(s);
-  cena(id,{titulo:'Te chamo assim:',t:54,dito:`${R[0].toUpperCase()+R.slice(1)}.${varH(s)&&dq?` ${DIAG[dq.getDay()]} fica assim.`:''}${no&&longe?' Na véspera eu te lembro do alarme.':''}`,precisa:true,volta:meuDia,linhas:[...ligados(s,dq).map(q=>[nomeQ(q,s),h2(p[q])]),...(s.casa?[]:[[s.lugar,h2(p.chegou)]])],pri:NAT?['Ligar',()=>ligar()]:no&&!ja_&&!longe&&ligados(s).length?['Ligar no iPhone',()=>iphone()]:['Fechado assim',meuDia],sec:['Muda isso',ajusta],r:78,corpo:{...LIMPA,luzR:1100}})
+  cena(id,{titulo:'Te chamo assim:',t:54,dito:`${R[0].toUpperCase()+R.slice(1)}.${varH(s)&&dq?` ${DIAG[dq.getDay()]} fica assim.`:''}${no&&longe?' Na véspera eu te lembro do alarme.':''}`,precisa:true,volta:meuDia,linhas:[...ligados(s,dq).map(q=>[nomeQ(q,s),h2(p[q])]),...(s.casa?[]:[[s.lugar,h2(p.chegou)]]),...(NAT?[]:[['Som do alarme',TOQUES[qualSom()],()=>somAlarme(alarmes)]])],pri:NAT?['Ligar',()=>ligar()]:no&&!ja_&&!longe&&ligados(s).length?['Ligar no iPhone',()=>iphone()]:['Fechado assim',meuDia],sec:['Muda isso',ajusta],r:78,corpo:{...LIMPA,luzR:1100}})
 }
 /* o que quase ninguém mexe mora aqui, longe do caminho */
 function ajusta(){
@@ -1561,7 +1607,7 @@ const CHAMA={
 };
 function chamou(){
   const n=location.hash.slice(1);if(NAT||!Object.hasOwn(CHAMA,n))return false;try{history.replaceState(null,'','#')}catch(e){}
-  atalho=true;chamado=Date.now();saiExemplo();raiz=null;relogio=agoraMin();vel(false);painel(false);medir();CHAMA[n]();return true
+  atalho=true;chamado=n==='agora'?Date.now():0;veioA=chamado?0:Date.now();saiExemplo();raiz=null;relogio=agoraMin();vel(false);painel(false);medir();CHAMA[n]();return true
 }
 addEventListener('hashchange',chamou);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&NAVEGA.includes(atual)){const q=naHora(APP?45:12);if(q){vel(false);toque(q)}}});
@@ -2394,10 +2440,12 @@ const frasesDe=()=>{const c=est.rotas.filter(r=>r.casa).length,so=c&&c===est.rot
   if(esqDe('sair').length)x.arrumar=['Bora se vestir.','E tem coisa que tu esquece. Toca aqui.'];if(esqDe('chegar').length)x.cheguei=temPonto()?['Bate o ponto.','E tem coisa que tu esquece.']:['Chegou?','Tem coisa que tu esquece. Toca aqui.'];if(esqDe('hora').length)x.volta=['Não esquece.','Toca aqui. Eu te digo o quê.'];if(est.pedidos.length)x.volta=['Tu me pediu uma coisa.','Toca aqui. Eu te digo o quê.'];return x};
 let avT=0,avUlt='';
 async function entregaAgenda(){
-  const a=avLe(),L=agendaAvisos(),j=a.id+JSON.stringify(L);if(j===avUlt)return;
-  const r=await fetch(CARTEIRO+'/agenda',{method:'PUT',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({id:a.id,sub:a.sub,lista:L,frases:frasesDe()})});if(!r.ok)throw Error('agenda '+r.status);avUlt=j
+  const a=avLe(),L=agendaAvisos(),j=a.id+est.insiste+JSON.stringify(L);if(j===avUlt)return;
+  const r=await fetch(CARTEIRO+'/agenda',{method:'PUT',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({id:a.id,sub:a.sub,lista:L,frases:frasesDe(),insiste:est.insiste==='sim'})});if(!r.ok)throw Error('agenda '+r.status);avUlt=j
 }
 function avisaMudou(){if(!avisando())return;clearTimeout(avT);avT=setTimeout(()=>{if(!real&&!sim)entregaAgenda().catch(()=>{})},400)}
+/* respondeu ao alarme com o app na mão: o serviço para de insistir */
+function respondeu(){avUlt='';avisaMudou()}
 /* "mais 5" e o teste: um aviso só, fora da conta do dia */
 function chamaMais(q,ms){avPoe({mais:[...(avLe().mais||[]).filter(x=>x[1]!==q&&x[0]>Date.now()-36e5),[Date.now()+ms,q,(rota()||{id:null}).id]]});avisaMudou()}
 function tiraMais(q){const m=avLe().mais;if(!m)return null;const x=m.find(y=>y[1]===q);if(x){avPoe({mais:m.filter(y=>y!==x)});avisaMudou()}return x}
@@ -2431,7 +2479,8 @@ function testaAviso(){
 /* tocou no aviso de teste: abre a tela do prédio, a mesma da manhã, sem marcar nada no dia */
 function avisoOk(){
   const id=nova();palavras=[];bolhas=[];mostra();S.salva();if(P.ced.t!==1){janela(1,true);poe('luzR',0)}cara('dorme');olha(0,.1);poe('sol',.05);tw('sol',.56,3800,meio);
-  cena(id,{...PRED,nome:'alarme',titulo:bomDia(0),t:60,dito:'De manhã, toca no aviso e eu abro aqui.',predio:1,resp:[['Fechou',()=>casa()],['Ver o dia inteiro',()=>verTocar()]]})
+  tocaA(id,{fura:true,ate:12e3,voltas:5,calado:est.insiste==='vibra'});
+  cena(id,{...PRED,nome:'alarme',titulo:bomDia(0),t:60,dito:'De manhã, toca no aviso e eu toco assim.',predio:1,resp:[['Fechou',()=>casa()],['Trocar o som',()=>somAlarme(casa)],['Ver o dia inteiro',()=>verTocar()]]})
 }
 /* não chegou: pergunta pro carteiro o que foi, em vez de chutar */
 function avisoMudo(){
@@ -2446,7 +2495,7 @@ function avisoMudo(){
 }
 function avisos(){
   if(Notification.permission==='denied')return avisoNegado();if(!avisando())return ligarAviso();const id=nova();cara('feliz');olha(0,-.4);
-  cena(id,{titulo:'Te chamo com a tela bloqueada.',t:54,precisa:true,volta:ajustes,tags:[['Testar agora',testaAviso]],pri:['Tá bom assim',ajustes],sec:['Para de me chamar',()=>{desligaAvisos().catch(()=>{});avPoe({nao:Date.now()});const k=nova();cara('dorme');cena(k,{titulo:'Parei.',dito:'O Relógio segue tocando.',precisa:true,pri:['Tá',()=>casa()],...TELA(112)})}],...TELA(112)})
+  cena(id,{titulo:'Te chamo com a tela bloqueada.',t:54,precisa:true,volta:ajustes,tags:[['Testar agora',testaAviso],...(est.rotas.length?[['Som do alarme',()=>somAlarme(avisos)]]:[])],pri:['Tá bom assim',ajustes],sec:['Para de me chamar',()=>{desligaAvisos().catch(()=>{});avPoe({nao:Date.now()});const k=nova();cara('dorme');cena(k,{titulo:'Parei.',dito:'O Relógio segue tocando.',precisa:true,pri:['Tá',()=>casa()],...TELA(112)})}],...TELA(112)})
 }
 /* tocou no aviso: abre a cena daquela hora. tocou horas depois: abre normal */
 function tocaAviso(q){
@@ -3075,7 +3124,7 @@ const depoisDela=()=>est.pronto?ajustes():APPLE&&!APP&&!ficouAqui?instala():abre
 function asHistorias(){const id=nova(),v=(n,s,k)=>[n,s,()=>HIST.conta(asHistorias,'ver',k)];S.toque();cara('feliz');olha(0,-.3);cena(id,{titulo:'Qual história?',t:62,precisa:true,volta:depoisDela,linhas:[v('O arroz','quem esquece','arroz'),v('A reunião','quem viaja','lua'),v('A manhã','quem se atrasa','rua'),v('A louça','quem trava','pia')],r:96,corpo:{...LIMPA,luzR:1100}})}
 /* </historia> */
 /* ícone que volta do fundo não recarrega sozinho: se saiu versão nova, troca, mas nunca em cima de alarme, pergunta ou história */
-const VERSAO_='faisca-0e3414fa6c';let saiuNova=false;
+const VERSAO_='faisca-499b50ab03';let saiuNova=false;
 const parada_=()=>!document.hidden&&(NAVEGA.includes(atual)||atual==='pedeaviso')&&atual!=='hist'&&!real&&location.hash.length<2&&!naHora(45);
 async function trocaVersao(){if(!saiuNova)return;for(let i=0;i<12;i++){const k=(await caches.keys()).filter(x=>x!=='faisca-letras'&&x.startsWith('faisca-'));if(k.length===1){if(k[0]===VERSAO_)saiuNova=false;else if(parada_())location.reload();return}await new Promise(r=>setTimeout(r,500))}}
 if('serviceWorker'in navigator&&window.isSecureContext){const sw=navigator.serviceWorker;sw.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(document.hidden)return;r.update().catch(()=>{});trocaVersao().catch(()=>{})})).catch(()=>{});sw.addEventListener('controllerchange',()=>{saiuNova=true;trocaVersao().catch(()=>{})})}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}

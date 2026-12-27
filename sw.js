@@ -1,5 +1,5 @@
 /* deixa a Faísca abrir sem internet. com internet, vem sempre a mais nova */
-const V = 'faisca-0e3414fa6c', PAGINA = './', JUNTO = [PAGINA, 'manifest.webmanifest', 'icone-180.png', 'icone-192.png'], LETRAS = 'faisca-letras', CSS = 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap';
+const V = 'faisca-499b50ab03', PAGINA = './', JUNTO = [PAGINA, 'manifest.webmanifest', 'icone-180.png', 'icone-192.png'], LETRAS = 'faisca-letras', CSS = 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap';
 const daLetra = u => u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com';
 async function letras() {
   const c = await caches.open(LETRAS); if (await c.match(CSS)) return;
@@ -38,7 +38,7 @@ addEventListener('fetch', e => {
 /* aviso na tela de bloqueio. no iPhone o próprio sistema desenha; aqui é pros outros */
 addEventListener('push', e => {
   if (e.notification || !e.data) return; let n; try { n = e.data.json().notification; } catch (x) { n = { title: 'Tô aqui.', body: '', navigate: './' }; }
-  e.waitUntil(registration.showNotification(n.title, { body: n.body, tag: n.tag, lang: 'pt-BR', icon: 'icone-192.png', requireInteraction: n.tag !== 'oi', data: { u: n.navigate } }));
+  e.waitUntil(registration.showNotification(n.title, { body: n.body, tag: n.tag, lang: 'pt-BR', icon: 'icone-192.png', requireInteraction: n.tag !== 'oi', renotify: !!n.tag, vibrate: /^(acordar|arrumar|porta)/.test(n.tag || '') ? [500, 250, 500, 250, 900] : [200], data: { u: n.navigate } }));
 });
 addEventListener('notificationclick', e => {
   e.notification.close(); const u = new URL((e.notification.data || {}).u || './', registration.scope), h = u.hash.slice(1);
