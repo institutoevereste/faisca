@@ -1,11 +1,8 @@
 /* deixa a Faísca abrir sem internet. com internet, vem sempre a mais nova */
-const V = 'faisca-499b50ab03', PAGINA = './', JUNTO = [PAGINA, 'manifest.webmanifest', 'icone-180.png', 'icone-192.png'], LETRAS = 'faisca-letras', CSS = 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap';
-const daLetra = u => u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com';
+const V = 'faisca-95c5d65da8', PAGINA = './', JUNTO = [PAGINA, 'manifest.webmanifest', 'icone-180.png', 'icone-192.png'], LETRAS = 'faisca-letras', FONTES = ['fontes/bricolage.ttf', 'fontes/atkinson-400.ttf', 'fontes/atkinson-700.ttf'];
 async function letras() {
-  const c = await caches.open(LETRAS); if (await c.match(CSS)) return;
-  const r = await fetch(CSS); if (!r.ok) return; const t = await r.clone().text();
-  const usa = t.split('/* ').filter(x => x.startsWith('latin */')).map(x => (x.match(/url\(([^)]+)\)/) || [])[1]).filter(Boolean);
-  await Promise.all(usa.map(u => c.add(u))); await c.put(CSS, r);
+  const c = await caches.open(LETRAS); for (const k of await c.keys()) if (new URL(k.url).origin !== location.origin) await c.delete(k);
+  await Promise.all(FONTES.map(async u => { if (!await c.match(u)) await c.add(u); }));
 }
 addEventListener('install', e => e.waitUntil((async () => {
   await (await caches.open(V)).addAll(JUNTO.map(u => new Request(u, { cache: 'reload' }))); await letras().catch(() => {}); await skipWaiting();
@@ -21,11 +18,11 @@ addEventListener('fetch', e => {
     return Response.redirect('./#recebe', 303);
   })());
   if (q.method !== 'GET') return;
-  if (daLetra(u)) return e.respondWith((async () => {
+  if (u.origin !== location.origin) return;
+  if (u.pathname.includes('/fontes/')) return e.respondWith((async () => {
     const c = await caches.open(LETRAS), g = await c.match(q.url); if (g) return g;
     const r = await fetch(q); if (r.ok) c.put(q.url, r.clone()); return r;
   })());
-  if (u.origin !== location.origin) return;
   if (q.mode === 'navigate') return e.respondWith((async () => {
     const c = await caches.open(V), g = await c.match(PAGINA);
     const rede = fetch(PAGINA, { cache: 'no-cache' }).then(r => { if (r.ok) c.put(PAGINA, r.clone()); return r; });

@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-k1FcyVtqHnB9ZU7Vi6XD+M8MmivfKA2+j12HO+ZK+aA=' 'sha256-GiVmEuc8+FnuY3/F9dsWo2GlCz7Kg1OjhJ++RJQRzdM='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://faisca-avisos.marllon-costa.workers.dev; worker-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'">
 <title>Faísca</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
@@ -14,7 +15,11 @@
 <link rel="icon" type="image/png" href="icone-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap">
+<style>
+@font-face{font-family:'Atkinson Hyperlegible';font-weight:400;font-display:swap;src:url(fontes/atkinson-400.ttf)}
+@font-face{font-family:'Atkinson Hyperlegible';font-weight:700;font-display:swap;src:url(fontes/atkinson-700.ttf)}
+@font-face{font-family:'Bricolage Grotesque';font-weight:200 800;font-display:swap;src:url(fontes/bricolage.ttf)}
+</style>
 <style>
 .faixa{position:fixed;left:0;width:100%;height:0;z-index:1;pointer-events:none}
 #beira{position:fixed;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
@@ -2438,12 +2443,14 @@ function agendaAvisos(){
 const frasesDe=()=>{const c=est.rotas.filter(r=>r.casa).length,so=c&&c===est.rotas.length,x={...FRASES};if(c)x.porta=so?['Bora começar.','Toca aqui. Uma coisa pequena.']:['Tá na hora.','Toca aqui. Eu te digo de quê.'];if(est.rola.length)x.volta=est.rola.every(y=>y.n==='Cochilo')?['Acabou o cochilo.','Levanta devagar. Toca aqui.']:['Deixou algo rolando.','Toca aqui. Eu te digo o quê.'];if(!est.rotas.length)x.noite=['Amanhã tem hora?','Toca aqui e me conta.'];else if(esqDe('noite').length)x.noite=['Dois minutos?','Tem coisa que tu esquece. Toca aqui.'];
   /* o que é não sai daqui: o aviso só diz que tem */
   if(esqDe('sair').length)x.arrumar=['Bora se vestir.','E tem coisa que tu esquece. Toca aqui.'];if(esqDe('chegar').length)x.cheguei=temPonto()?['Bate o ponto.','E tem coisa que tu esquece.']:['Chegou?','Tem coisa que tu esquece. Toca aqui.'];if(esqDe('hora').length)x.volta=['Não esquece.','Toca aqui. Eu te digo o quê.'];if(est.pedidos.length)x.volta=['Tu me pediu uma coisa.','Toca aqui. Eu te digo o quê.'];return x};
-let avT=0,avUlt='';
+let avT=0,avUlt='',avN=0;
+/* sem internet ou serviço cheio: tenta de novo sozinha, cada vez com mais calma */
+const deNovo=()=>{if(avN++<5){clearTimeout(avT);avT=setTimeout(avisaMudou,8e3*2**avN*(.7+Math.random()*.6))}};
 async function entregaAgenda(){
   const a=avLe(),L=agendaAvisos(),j=a.id+est.insiste+JSON.stringify(L);if(j===avUlt)return;
-  const r=await fetch(CARTEIRO+'/agenda',{method:'PUT',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({id:a.id,sub:a.sub,lista:L,frases:frasesDe(),insiste:est.insiste==='sim'})});if(!r.ok)throw Error('agenda '+r.status);avUlt=j
+  const r=await fetch(CARTEIRO+'/agenda',{method:'PUT',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({id:a.id,sub:a.sub,lista:L,frases:frasesDe(),insiste:est.insiste==='sim'})});if(!r.ok)throw Error('agenda '+r.status);avUlt=j;avN=0
 }
-function avisaMudou(){if(!avisando())return;clearTimeout(avT);avT=setTimeout(()=>{if(!real&&!sim)entregaAgenda().catch(()=>{})},400)}
+function avisaMudou(){if(!avisando())return;clearTimeout(avT);avT=setTimeout(()=>{if(!real&&!sim)entregaAgenda().catch(deNovo)},400)}
 /* respondeu ao alarme com o app na mão: o serviço para de insistir */
 function respondeu(){avUlt='';avisaMudou()}
 /* "mais 5" e o teste: um aviso só, fora da conta do dia */
@@ -2465,7 +2472,7 @@ async function desligaAvisos(){
 /* toda vez que abre: some com aviso velho, confere se o endereço ainda vale e manda os próximos 14 dias */
 async function confereAvisos(){
   if(!avisando()||document.hidden)return;const reg=await navigator.serviceWorker.ready;try{const l=await reg.getNotifications(),oi=l.some(x=>x.tag==='oi');l.forEach(x=>x.close());if(oi&&testando===vez)avisoOk()}catch(e){}
-  const s=await reg.pushManager.getSubscription();if(!s)return ligaAvisos();if(s.endpoint!==avLe().sub.endpoint){avPoe({sub:s.toJSON()});avUlt=''}if(!real&&!sim)await entregaAgenda()
+  const s=await reg.pushManager.getSubscription();if(!s)return ligaAvisos();if(s.endpoint!==avLe().sub.endpoint){avPoe({sub:s.toJSON()});avUlt=''}if(!real&&!sim)await entregaAgenda().catch(deNovo)
 }
 function semAviso(){const id=nova();cara('triste');olha(0,-.3);cena(id,{titulo:'Não consegui ligar.',t:62,dito:'Deve ser a internet.',precisa:true,volta:ajustes,pri:['Tenta de novo',ligarAviso],sec:['Agora não, depois',()=>{avPoe({nao:Date.now()});casa()}],...TELA(112)})}
 function avisoNegado(){const id=nova();cara('leve');olha(0,-.3);cena(id,{titulo:'Tá fechado pra mim.',t:60,dito:APPLE?'Ajustes do iPhone, Notificações, Faísca. Liga lá.':'Libera a notificação da Faísca no navegador.',precisa:true,volta:ajustes,pri:['Já liguei',ligarAviso],sec:['Deixa assim',()=>{avPoe({nao:Date.now()});casa()}],...TELA(112)})}
@@ -3124,7 +3131,7 @@ const depoisDela=()=>est.pronto?ajustes():APPLE&&!APP&&!ficouAqui?instala():abre
 function asHistorias(){const id=nova(),v=(n,s,k)=>[n,s,()=>HIST.conta(asHistorias,'ver',k)];S.toque();cara('feliz');olha(0,-.3);cena(id,{titulo:'Qual história?',t:62,precisa:true,volta:depoisDela,linhas:[v('O arroz','quem esquece','arroz'),v('A reunião','quem viaja','lua'),v('A manhã','quem se atrasa','rua'),v('A louça','quem trava','pia')],r:96,corpo:{...LIMPA,luzR:1100}})}
 /* </historia> */
 /* ícone que volta do fundo não recarrega sozinho: se saiu versão nova, troca, mas nunca em cima de alarme, pergunta ou história */
-const VERSAO_='faisca-499b50ab03';let saiuNova=false;
+const VERSAO_='faisca-95c5d65da8';let saiuNova=false;
 const parada_=()=>!document.hidden&&(NAVEGA.includes(atual)||atual==='pedeaviso')&&atual!=='hist'&&!real&&location.hash.length<2&&!naHora(45);
 async function trocaVersao(){if(!saiuNova)return;for(let i=0;i<12;i++){const k=(await caches.keys()).filter(x=>x!=='faisca-letras'&&x.startsWith('faisca-'));if(k.length===1){if(k[0]===VERSAO_)saiuNova=false;else if(parada_())location.reload();return}await new Promise(r=>setTimeout(r,500))}}
 if('serviceWorker'in navigator&&window.isSecureContext){const sw=navigator.serviceWorker;sw.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(document.hidden)return;r.update().catch(()=>{});trocaVersao().catch(()=>{})})).catch(()=>{});sw.addEventListener('controllerchange',()=>{saiuNova=true;trocaVersao().catch(()=>{})})}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
