@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-k1FcyVtqHnB9ZU7Vi6XD+M8MmivfKA2+j12HO+ZK+aA=' 'sha256-GiVmEuc8+FnuY3/F9dsWo2GlCz7Kg1OjhJ++RJQRzdM='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://faisca-avisos.marllon-costa.workers.dev; worker-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-k1FcyVtqHnB9ZU7Vi6XD+M8MmivfKA2+j12HO+ZK+aA=' 'sha256-m3t8uxCbtHjgcaJhJL5vFFy/zP/CL5++lJabm30Xd00='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://faisca-avisos.marllon-costa.workers.dev; worker-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'">
 <title>Faísca</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
@@ -600,7 +600,7 @@ const DOR={esquecer:'Esqueço tudo',lua:'Vivo na lua',comecar:'Não consigo come
 let vB=null;const noMeio=(r=74)=>{const[a,b]=zona();brasaEm(195,(a+b)/2+2,b-a<50?0:clamp((b-a)/2/1.92,15,r))};
 async function recebe(dep){
   const id=nova();raiz=null;bolhas=[];palavras=[];nasceB();const tem=est.pronto&&est.esc.length;vB=est.brasa.tot?null:.12;capV=null;mostra();ja({...DE,...FORA,x:-160,y:H*.5,r:60,br:1,luzR:0,bR:0});cara('feliz');olha(.6,.1);await espera(parado()?0:260,id);
-  await cena(id,{nome:'recebe',titulo:'Essa brasa é tua.',t:64,dito:'Chegou quase apagando.',precisa:true,semVolta:true,pri:['Fico com ela',()=>qualDor(dep)],sec:tem?['Agora não',()=>{vB=null;est.dor=est.esc[0]==='minha'?est.base:est.esc[0];guarda();dep()}]:['Já tenho a minha',()=>{vB=null;anteDefs();colaDefs(()=>recebe(dep))}],bola:false});
+  await cena(id,{nome:'recebe',titulo:'Essa brasa é tua.',t:64,dito:'Chegou quase apagando.',precisa:true,semVolta:true,links:tem?null:[['Pra onde vão meus dados?',()=>privado(()=>recebe(dep))]],pri:['Fico com ela',()=>qualDor(dep)],sec:tem?['Agora não',()=>{vB=null;est.dor=est.esc[0]==='minha'?est.base:est.esc[0];guarda();dep()}]:['Já tenho a minha',()=>{vB=null;anteDefs();colaDefs(()=>recebe(dep))}],bola:false});
   const[a,b]=zona(),y=(a+b)/2;ja({bx:195,by:a-60,bR:14});noMeio(92);await espera(parado()?0:420,id);cutucaB('dorme',9);S.baque();vibra(18);const g=B;B={...B,x:195,y,r:60};solta(8,.7);B=g
 }
 async function qualDor(dep){
@@ -953,7 +953,19 @@ async function casa(){
 }
 function entra(i,x=casaP.x,y=casaP.y+casaP.r*.8){toqueC=[x-30,y-30,60,60];ondular(x,y);S.toque();vibra(14);P.sq.d+=2.5;cara('feliz');inicia(i)}
 function ajustes(){const id=nova();raiz=null;palavras=[];bolhas=[];cara('leve');olha(0,-.4);cena(id,{titulo:'Ajustes',t:72,volta:eu,tags:[['Como eu falo',comoFalo],...(podeAviso()?[['Avisos na tela',avisos]]:[]),...(NAT?[['Falar e conectar',conexoes]]:[]),...(NAT||!est.rotas.length?[]:APPLE?!faltaLigar()?APP?[]:[['Fica de olho em mais',vigiar]]:[['Ligar no iPhone',()=>iphone()]]:[['Ligar no celular',noCelular]]),...(NAT?[]:[['Ver um dia de exemplo',verTocar]]),['Ver as histórias',asHistorias],...(APPLE&&!APP?[['Pôr na tela de início',instala]]:[]),['Meus dados',meusDados]],r:112,corpo:{...LIMPA,luzR:1100}})}
-function meusDados(){const id=nova(),c=nuvem&&leu;cara('feliz');olha(0,-.3);cena(id,{titulo:c?'Salvo na tua conta.':'Salvo neste aparelho.',t:62,dito:c?'Só tu vê. Abre em qualquer aparelho teu.':APP?'Se apagar o ícone, some. Copia de vez em quando.':'Se limpar o navegador, some.',precisa:true,volta:ajustes,tags:[['Copiar minhas definições',copiaDefs],['Colar de outro lugar',()=>colaDefs(meusDados)]],pri:['Tá bom assim',ajustes],sec:['Apagar tudo',apagar],r:112,corpo:{...LIMPA,luzR:1100}})}
+/* pra onde vai o que a pessoa conta. cada frase daqui tem que bater com o código: mudou o que sai do aparelho, muda aqui */
+const deQuem=(t,d,volta,x={})=>{const id=nova();cara('leve');olha(0,-.3);cena(id,{titulo:t,t:58,dito:d,precisa:true,volta,pri:['Entendi',volta],...TELA(104),...x})};
+function privado(dep){
+  const id=nova(),v=()=>privado(dep);raiz=null;palavras=[];bolhas=[];vB=null;cara('feliz');olha(0,-.3);
+  cena(id,{titulo:'O que é teu fica contigo.',t:56,dito:'Nem quem me fez consegue ver.',precisa:true,volta:dep,linhas:[
+    ['O que tu conta','fica aqui',()=>deQuem('Fica neste aparelho.','Nome, sintoma, rotina, ideia. Só sai se tu copiar. Quem pega ele aberto vê.',v,est.pronto?{sec:['Apagar tudo',apagar]}:{})],
+    ['Avisos','vai o horário',()=>deQuem('Só se tu ligar.','Vai um código do aparelho, os horários e frases prontas. Nome e sintoma, não. Desligou, eu apago.',v)],
+    ['Tua voz','o navegador ouve',()=>deQuem('Quem ouve é o navegador.','Ele pode mandar o áudio pra empresa dele virar texto. Não quer? Escreve.',v)],
+    ['Propaganda','nenhuma',()=>deQuem('Nem anúncio, nem rastreio.','Não conto quem abriu. A página vem da Cloudflare, que vê teu endereço de internet, como em todo site.',v)],
+    ['Quem me fez','Marllon',()=>deQuem('Alguma dúvida?','Chama quem me fez.',v,{links:[['Falar no Instagram','https://www.instagram.com/marllongabrel/']]})]
+  ],pri:['Tá bom assim',dep],...TELA(84)})
+}
+function meusDados(){const id=nova(),c=nuvem&&leu;cara('feliz');olha(0,-.3);cena(id,{titulo:c?'Salvo na tua conta.':'Salvo neste aparelho.',t:62,dito:c?'Só tu vê. Abre em qualquer aparelho teu.':APP?'Se apagar o ícone, some. Copia de vez em quando.':'Se limpar o navegador, some.',precisa:true,volta:ajustes,tags:[['Copiar minhas definições',copiaDefs],['Colar de outro lugar',()=>colaDefs(meusDados)],['Pra onde vai isso?',()=>privado(meusDados)]],pri:['Tá bom assim',ajustes],sec:['Apagar tudo',apagar],r:112,corpo:{...LIMPA,luzR:1100}})}
 /* levar tudo de um lugar pro outro: copia aqui, cola lá. o relógio não vai junto, cada lugar liga o seu */
 const SELO='FAISCA1.',paraTexto=()=>SELO+btoa(Array.from(new TextEncoder().encode(JSON.stringify({...(real||est),relogio:null,passo:null,rola:[],em:0,sinc:0})),x=>String.fromCharCode(x)).join(''));
 const feitio=v=>Array.isArray(v)?'lista':v===null?'nada':typeof v;
@@ -1601,6 +1613,7 @@ function pendente(){
 }
 function mudaRelogio([a,b,ok,bt]){const id=nova();palavras=[];bolhas=[];cara('leve');olha(0,-.4);cena(id,{titulo:a,t:68,dito:b,precisa:true,pri:[bt||'Mudei',()=>{ok();guarda();casa()}],sec:['Agora não, depois',()=>{adiou=true;casa()}],r:112,semVolta:true,corpo:{...LIMPA,luzR:1100}})}
 const CHAMA={
+  privacidade(){privado(()=>est.pronto?ajustes():abre())},
   dia(){est.pronto?meuDia():abre()},
   async recebe(){let t='';try{const c=await caches.open('recebido'),r=await c.match('./recebido');if(r){t=await r.text();await c.delete('./recebido')}}catch(e){}t?recebeu(t):lar()},
   fala(){fala()},
@@ -3131,7 +3144,7 @@ const depoisDela=()=>est.pronto?ajustes():APPLE&&!APP&&!ficouAqui?instala():abre
 function asHistorias(){const id=nova(),v=(n,s,k)=>[n,s,()=>HIST.conta(asHistorias,'ver',k)];S.toque();cara('feliz');olha(0,-.3);cena(id,{titulo:'Qual história?',t:62,precisa:true,volta:depoisDela,linhas:[v('O arroz','quem esquece','arroz'),v('A reunião','quem viaja','lua'),v('A manhã','quem se atrasa','rua'),v('A louça','quem trava','pia')],r:96,corpo:{...LIMPA,luzR:1100}})}
 /* </historia> */
 /* ícone que volta do fundo não recarrega sozinho: se saiu versão nova, troca, mas nunca em cima de alarme, pergunta ou história */
-const VERSAO_='faisca-95c5d65da8';let saiuNova=false;
+const VERSAO_='faisca-6df80776a2';let saiuNova=false;
 const parada_=()=>!document.hidden&&(NAVEGA.includes(atual)||atual==='pedeaviso')&&atual!=='hist'&&!real&&location.hash.length<2&&!naHora(45);
 async function trocaVersao(){if(!saiuNova)return;for(let i=0;i<12;i++){const k=(await caches.keys()).filter(x=>x!=='faisca-letras'&&x.startsWith('faisca-'));if(k.length===1){if(k[0]===VERSAO_)saiuNova=false;else if(parada_())location.reload();return}await new Promise(r=>setTimeout(r,500))}}
 if('serviceWorker'in navigator&&window.isSecureContext){const sw=navigator.serviceWorker;sw.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(document.hidden)return;r.update().catch(()=>{});trocaVersao().catch(()=>{})})).catch(()=>{});sw.addEventListener('controllerchange',()=>{saiuNova=true;trocaVersao().catch(()=>{})})}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}

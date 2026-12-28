@@ -1,5 +1,5 @@
 /* deixa a Faísca abrir sem internet. com internet, vem sempre a mais nova */
-const V = 'faisca-95c5d65da8', PAGINA = './', JUNTO = [PAGINA, 'manifest.webmanifest', 'icone-180.png', 'icone-192.png'], LETRAS = 'faisca-letras', FONTES = ['fontes/bricolage.ttf', 'fontes/atkinson-400.ttf', 'fontes/atkinson-700.ttf'];
+const V = 'faisca-6df80776a2', PAGINA = './', JUNTO = [PAGINA, 'manifest.webmanifest', 'icone-180.png', 'icone-192.png'], LETRAS = 'faisca-letras', FONTES = ['fontes/bricolage.ttf', 'fontes/atkinson-400.ttf', 'fontes/atkinson-700.ttf'];
 async function letras() {
   const c = await caches.open(LETRAS); for (const k of await c.keys()) if (new URL(k.url).origin !== location.origin) await c.delete(k);
   await Promise.all(FONTES.map(async u => { if (!await c.match(u)) await c.add(u); }));
